@@ -23,7 +23,7 @@ jobs:
         run: |
           mkdir public
           cp index.html style.css gameplay.css app.js game.js world.js systems.js public/
-          cp -r vendor public/
+          cp -r vendor assets public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
