@@ -1,0 +1,48 @@
+import { test, expect } from '@playwright/test';
+test('Maustaste halten, Rampensprung, Scheibe zerbrechen und zurückschwimmen', async ({ page }) => {
+  test.setTimeout(45000);
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Jetzt spielen/ }).click();
+  await expect(page.locator('#loading')).toBeHidden();
+  await page.keyboard.down('d'); await page.waitForTimeout(250); await page.keyboard.up('d');
+  await page.keyboard.down('w'); await page.waitForTimeout(1000); await page.keyboard.up('w');
+  await page.keyboard.press('e');
+  await expect(page.locator('#mode')).toHaveText('AM STEUER');
+  await page.mouse.move(700, 500); await page.mouse.down();
+  await expect(page.locator('#speed')).not.toHaveText('0 KM/H');
+  await expect(page.locator('#mode')).toHaveText('SPRUNG!', { timeout: 10000 });
+  await page.screenshot({ path: 'test-results/jump.png' });
+  await expect(page.locator('#water-overlay')).toBeVisible({ timeout: 16000 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: /Scheibe einschlagen/ }).click();
+  await expect(page.locator('#water-overlay')).toHaveClass(/hit-one/);
+  await page.getByRole('button', { name: /Scheibe einschlagen/ }).click();
+  await page.screenshot({ path: 'test-results/glass-cracks.png' });
+  await page.getByRole('button', { name: /Scheibe einschlagen/ }).click();
+  await expect(page.locator('#water-overlay')).toBeHidden();
+  await expect(page.locator('#mode')).toHaveText('SCHWIMMEN');
+  await page.screenshot({ path: 'test-results/swimming.png' });
+  // Still facing away from the island: swim backwards to climb ashore.
+  await page.keyboard.down('s');
+  await expect(page.locator('#mode')).toHaveText('ZU FUSS', { timeout: 5000 });
+  await page.keyboard.up('s');
+  expect(errors).toEqual([]);
+});
+test('iPad: Touch-Bewegung und Pause', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:3001/');
+  await page.getByRole('button', { name: /Jetzt spielen/ }).click();
+  await expect(page.locator('#loading')).toBeHidden();
+  const forward = page.locator('[data-key="w"]');
+  const bounds = await forward.boundingBox();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }] });
+  await expect(page.locator('#speed')).not.toHaveText('0 KM/H');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.getByRole('button', { name: 'Ⅱ Pause' }).tap();
+  await expect(page.locator('#pause-overlay')).toBeVisible();
+  await page.screenshot({ path: 'test-results/ipad.png' });
+  await context.close();
+});

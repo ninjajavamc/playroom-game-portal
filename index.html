@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101114"><title>PLAYROOM — Deine Spielewelt</title>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="gameplay.css">
+</head>
+<body>
+  <div id="portal">
+    <aside class="sidebar">
+      <a class="brand" href="./"><span class="brand-icon">P<span>↗</span></span> PLAYROOM<span class="beta">BETA</span></a>
+      <p class="nav-label">DEIN SPIELPLATZ</p>
+      <a class="nav active" href="#library"><span>▦</span> Entdecken <span class="nav-dot"></span></a>
+      <a class="nav" href="#games"><span>◈</span> Spielebibliothek</a>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Läuft lokal in deinem Browser<p>Keine Installation. Einfach spielen.</p></div>
+    </aside>
+    <main id="library">
+      <header class="topbar"><div><span class="breadcrumb">DEINE BIBLIOTHEK</span><h1>Ein Klick. Eine andere Welt<span>.</span></h1></div><span class="local-badge"><i></i> LOCAL EDITION</span></header>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="skyline skyline-back"></div><div class="skyline"></div><div class="hero-road"></div><div class="hero-car"><i></i></div></div>
+        <div class="hero-content"><span class="eyebrow"><i></i> DEIN ERSTES ABENTEUER</span><h2 id="hero-title">DEINE STADT.<br>DEINE REGELN.</h2><p>Neonlichter, offene Straßen und ein neuer Auftrag.<br>Dein Ausflug in die Stadt beginnt hier.</p><div class="hero-actions"><button class="primary play-button">▶ &nbsp; Jetzt spielen</button><span>3D · SINGLEPLAYER · PROTOTYP</span></div></div>
+        <div class="hero-caption">01 / GTR3 REMAKE <span>INSPIRED BY GTA III</span></div>
+      </section>
+      <section id="games" class="games-section"><div class="section-heading"><div><h2>Deine Spiele</h2><p>Kleine Welten. Große Möglichkeiten.</p></div><span class="count">01 SPIELBAR / 02 GEPLANT</span></div>
+        <div class="game-grid">
+          <article class="game-card"><button class="card-cover city-cover play-button" aria-label="GTR3 Remake starten"><span class="available">● SPIELBEREIT</span><span class="cover-number">III</span><span class="cover-title">GTR3<br>REMAKE<span>THE STREETS ARE YOURS</span></span><span class="card-play">↗</span></button><div class="card-info"><div><h3>GTR3 Remake <span class="tag">GTA-3-inspirierter Prototyp</span></h3><p>Open World · Polizei · Stunts · Schwimmen</p></div><span>01</span></div></article>
+          <article class="game-card planned"><div class="card-cover block-cover"><span class="up-next">ALS NÄCHSTES</span><div class="pixel-land" aria-hidden="true">▟▙<br>▜█▛<br>▟██▙</div><span class="cover-title">BLOCK<br>WORLDS<span>BUILD SOMETHING NEW</span></span><span class="lock">⌁</span></div><div class="card-info"><div><h3>Block Worlds <span class="tag">Geplant</span></h3><p>Minecraft-inspiriert · Bauen & Erkunden</p></div><span>02</span></div></article>
+          <article class="game-card planned"><div class="card-cover future-cover"><span class="up-next">SPÄTER</span><div class="orbit" aria-hidden="true"></div><span class="cover-title">MORE<br>TO COME<span>DIE BIBLIOTHEK WÄCHST</span></span></div><div class="card-info"><div><h3>Weitere Stadt-Abenteuer</h3><p>Nach Block Worlds · Noch nicht spielbar</p></div><span>03</span></div></article>
+        </div>
+      </section>
+      <footer><span>GEMACHT ZUM ENTDECKEN.</span><p>Eigenständige Prototypen. Nicht mit Rockstar Games oder Mojang verbunden. Keine Originalspiele.</p><span>✦ PLAYROOM</span></footer>
+    </main>
+  </div>
+  <section id="game" hidden aria-label="GTR3 Remake">
+    <div id="viewport"></div>
+    <div class="game-top"><button id="back-button" class="glass">← Bibliothek</button><div class="game-logo">GTR3 REMAKE <small>PROTOTYP</small></div><button id="pause-button" class="glass">Ⅱ Pause</button></div>
+    <div id="mission" class="glass"><span class="eyebrow">KURIER · AUFTRAG <b id="mission-number">01</b></span><h2 id="mission-title">Ab zum Hafen</h2><p id="mission-text">Erreiche die leuchtende Markierung.</p><div class="mission-progress"><i id="mission-progress"></i></div></div>
+    <div id="wanted" class="glass" aria-live="polite"><strong id="wanted-stars">☆☆☆</strong><span id="wanted-text">KEINE FAHNDUNG</span></div>
+    <div id="car-condition" class="glass" hidden><span>FAHRZEUG <b id="car-health">100 %</b></span><div><i id="car-health-bar"></i></div><small>F / Pannenhilfe: Reparatur, wenn keine Fahndung läuft</small></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="game-bottom"><div class="glass stats"><span id="mode">ZU FUSS</span><strong id="speed">0 <small>KM/H</small></strong><span id="money">$ 0</span></div><div class="glass controls"><span><kbd>MAUS HALTEN / W</kbd> Vorwärts</span><span><kbd>A D</kbd> Lenken</span><span><kbd>E</kbd> Ein-/Aussteigen</span><span><kbd>SPACE</kbd> Bremsen</span><span><kbd>R</kbd> Zur Straße</span><span><kbd>F</kbd> Pannenhilfe</span><span><kbd>ESC</kbd> Pause</span></div><div class="glass map-box"><canvas id="minimap" width="180" height="180" aria-label="Stadtkarte"></canvas><span>N ↑ &nbsp; • &nbsp; ZIEL <i>●</i></span></div></div>
+    <div id="touch-controls"><div class="touch-pad"><button data-key="w" aria-label="Vorwärts">▲</button><div><button data-key="a" aria-label="Links">◀</button><button data-key="s" aria-label="Rückwärts">▼</button><button data-key="d" aria-label="Rechts">▶</button></div></div><div class="touch-actions"><button id="touch-enter" aria-label="Ein- oder aussteigen">Ein / Aus</button><button id="touch-repair" aria-label="Pannenhilfe">Pannenhilfe</button><button data-key=" " aria-label="Bremsen">Bremse</button></div></div>
+    <div id="pause-overlay" hidden><div class="pause-card"><span class="eyebrow">KURZE AUSZEIT</span><h2>Die Stadt wartet.</h2><p>Linke Maustaste halten oder WASD: bewegen.<br>A / D: drehen, E: ein-/aussteigen, F: Pannenhilfe.<br>Autodiebstahl und gefährliche Unfälle alarmieren die Polizei. Fahre weg und bleib außer Sicht!<br>Orange: Rampen. Blau: Werkstatt.<br>Im Wasser: Scheibe dreimal antippen, dann ans Ufer schwimmen.</p><button id="resume-button" class="primary">▶ Weiterspielen</button><button id="quit-button" class="secondary">Zur Bibliothek</button></div></div>
+    <div id="water-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="water-title">
+      <div class="water-tint"></div><div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="windshield" aria-hidden="true"><svg viewBox="0 0 1000 700" preserveAspectRatio="none"><g class="crack crack-one"><path d="M500 350 430 285 390 120 360 0 M430 285 245 260 0 180 M500 350 540 500 690 700 M500 350 670 280 1000 250"/></g><g class="crack crack-two"><path d="M500 350 580 180 730 0 M500 350 300 430 190 700 M500 350 740 420 1000 640 M430 285 580 180 670 280 740 420 540 500 300 430 245 260 390 120"/></g></svg><div class="glass-shards"></div></div>
+      <div class="water-prompt"><span class="eyebrow">AUTO IM WASSER</span><h2 id="water-title">Schlag die Scheibe ein!</h2><p>Dreimal tippen oder klicken. Dann schwimmst du ans Ufer.</p><button id="break-glass" class="primary">Scheibe einschlagen <span id="glass-count">0 / 3</span></button><button id="water-quit" class="secondary">Zur Bibliothek</button></div>
+    </div>
+    <div id="loading">Die Stadt wird aufgebaut …</div>
+  </section>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
