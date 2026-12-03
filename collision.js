@@ -1,5 +1,58 @@
 import { blocked, inWater, LIMIT } from './world.js?v=realism-3';
-import { rampSurface } from './systems.js?v=realism-3';
+import { rampSurface, RAMPS } from './systems.js?v=bugfix-5';
+
+export const FOOT_RADIUS = .32, BODY_HEIGHT = 2.05;
+const STREET_Y = .13, ROOT_Y = .18, STEP_HEIGHT = .42;
+function rectangleContact(x, z, radius, b) {
+  const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0);
+  const lx = Math.abs((x - b.x) * c - (z - b.z) * s), lz = Math.abs((x - b.x) * s + (z - b.z) * c);
+  const distance = Math.hypot(Math.max(0, lx - b.w / 2), Math.max(0, lz - b.d / 2));
+  return { touches: b.enabled !== false && distance <= radius + .0001, depth: Math.max(0, radius - distance + (distance === 0 ? Math.min(b.w / 2 - lx, b.d / 2 - lz) : 0)) };
+}
+function actorSolids(x, z, radius, index, vehicles) {
+  const list = index.query ? index.query(x, z, radius) : index;
+  return [...list, ...vehicles.filter(c => !c.submerged && Math.abs(c.mesh.position.x - x) < 6 && Math.abs(c.mesh.position.z - z) < 6).map(carCollider)];
+}
+function actorSupport(x, z, index, vehicles, ceiling, radius = FOOT_RADIUS) {
+  let floor = 0;
+  for (const [ox, oz] of [[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius]]) {
+    const surface = rampSurface(x + ox, z + oz);
+    if (surface && surface.height + .05 <= ceiling + .001) floor = Math.max(floor, surface.height + .05);
+  }
+  for (const b of actorSolids(x,z,radius,index,vehicles)) {
+    const top = (b.y || 0) + (b.h ?? 100) - STREET_Y;
+    if (top <= ceiling + .001 && top >= floor && rectangleContact(x,z,radius,b).touches) floor = top;
+  }
+  return floor;
+}
+function actorPenetration(x, z, elevation, index, vehicles) {
+  const feet = STREET_Y + elevation + .006;
+  let cost = 0;
+  for (const b of actorSolids(x,z,FOOT_RADIUS,index,vehicles)) {
+    const vertical = Math.min(feet + BODY_HEIGHT, (b.y || 0) + (b.h ?? 100)) - Math.max(feet, b.y || 0);
+    if (vertical > .004) { const contact = rectangleContact(x,z,FOOT_RADIUS,b); if (contact.touches) cost += Math.min(vertical, contact.depth); }
+  }
+  return cost;
+}
+// Sweep through the low entrance only; solid sides/back cannot be driven through.
+export function rampEntryAllowed(fromX, fromZ, toX, toZ, elevation, radius = FOOT_RADIUS, airborne = false) {
+  if (Math.hypot(toX-fromX,toZ-fromZ)<.000001) return true;
+  for (const r of RAMPS) {
+    const local = (x,z) => ({ s: (x-r.x)*Math.cos(r.yaw)-(z-r.z)*Math.sin(r.yaw), f: (x-r.x)*Math.sin(r.yaw)+(z-r.z)*Math.cos(r.yaw) });
+    const a=local(fromX,fromZ), b=local(toX,toZ), halfW=r.width/2, halfL=r.length/2;
+    if (Math.abs(b.s)>halfW+radius || b.f < -halfL-radius || b.f > halfL+radius) continue;
+    const height = Math.max(0, Math.min(1, (b.f+halfL)/r.length))*r.height;
+    if (airborne && elevation >= height + .02) continue;
+    if (Math.abs(a.s) <= halfW-radius && a.f >= -halfL-radius && a.f <= halfL+radius) continue;
+    // Reversing out of an overlap must remain possible.
+    if (Math.abs(b.s) >= Math.abs(a.s) && Math.abs(a.s) > halfW-radius) continue;
+    if (a.f <= -halfL+radius && b.f <= -halfL+radius && Math.abs(b.s) <= halfW-radius) continue;
+    if (a.f < -halfL-radius && b.f >= a.f && Math.abs(b.s) <= halfW-radius) continue;
+    if (elevation >= r.height + .05) continue;
+    return false;
+  }
+  return true;
+}
 
 export function spatialIndex(items, size = 24, dynamic = []) {
   const cells = new Map();
@@ -18,7 +71,7 @@ export function spatialIndex(items, size = 24, dynamic = []) {
   } };
 }
 export function carCollider(car) {
-  return { x: car.mesh.position.x, z: car.mesh.position.z, y: .16 + (car.elevation || 0), h: 1.65 * (car.mesh.scale?.y || 1), w: 2.15 * (car.mesh.scale?.x || 1), d: 4.7 * (car.mesh.scale?.z || 1), yaw: car.yaw || 0 };
+  return { x: car.mesh.position.x, z: car.mesh.position.z, y: car.overturned ? .13 + (car.elevation || 0) : car.mesh.position.y + .03 * (car.mesh.scale?.y || 1), h: (car.colliderHeight || 1.58) * (car.mesh.scale?.y || 1), w: 2.15 * (car.mesh.scale?.x || 1), d: 4.7 * (car.mesh.scale?.z || 1), yaw: car.yaw || 0 };
 }
 export function touchesCar(car, p, radius = .35) { return blocked(p.x, p.z, radius, [carCollider(car)], p.y || .18, 1.6); }
 export function terrainHeight(x, z, index) {
@@ -33,26 +86,37 @@ function solid(x, z, radius, y, height, index, vehicles, ignore) {
   return vehicles.some(car => car !== ignore && !car.submerged && blocked(x, z, radius, [carCollider(car)], y, height));
 }
 export function moveWalker(state, dx, dz, dt, index, vehicles = []) {
-  const p = state.position; state.elevation ??= Math.max(0, p.y - .18); state.vy ??= 0;
-  let hit = false;
-  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .2));
-  for (let i = 0; i < steps; i++) for (const [axis, delta] of [['x', dx / steps], ['z', dz / steps]]) {
-    const x = p.x + (axis === 'x' ? delta : 0), z = p.z + (axis === 'z' ? delta : 0);
-    const floor = terrainHeight(x, z, index), step = floor - state.elevation;
-    const candidate = !state.airborne && step <= .42 && step >= -.42 ? floor : state.elevation;
-    if ((step > .42 && (!state.airborne || state.elevation < floor)) || solid(x, z, .32, .18 + candidate, 1.72, index, vehicles)) { hit = true; continue; }
-    p[axis] += delta;
-    if (!state.airborne && Math.abs(floor - state.elevation) <= .42) { state.elevation = floor; state.vy = 0; }
+  const p = state.position; state.elevation ??= Math.max(0,p.y-ROOT_Y); state.vy ??= 0;
+  const originalX = p.x, originalZ = p.z;
+  let hit = false, impact = 0;
+  const steps = Math.max(1,Math.ceil(Math.hypot(dx,dz)/.15));
+  for (let i=0;i<steps;i++) for (const [axis,delta] of [['x',dx/steps],['z',dz/steps]]) {
+    if (!delta) continue;
+    const x=p.x+(axis==='x'?delta:0), z=p.z+(axis==='z'?delta:0);
+    if (Math.abs(x)>LIMIT-FOOT_RADIUS || Math.abs(z)>LIMIT-FOOT_RADIUS || !rampEntryAllowed(p.x,p.z,x,z,state.elevation,FOOT_RADIUS,state.airborne)) { hit=true; continue; }
+    const floor=actorSupport(x,z,index,vehicles,state.elevation+(state.airborne ? .001 : STEP_HEIGHT));
+    const candidate=!state.airborne && Math.abs(floor-state.elevation)<=STEP_HEIGHT+.001 ? floor : state.elevation;
+    const before=actorPenetration(p.x,p.z,state.elevation,index,vehicles), after=actorPenetration(x,z,candidate,index,vehicles);
+    if (after>.0001 && after>before+.00001) { hit=true; continue; }
+    p[axis]+=delta;
+    if (!state.airborne && Math.abs(floor-state.elevation)<=STEP_HEIGHT+.001) { state.elevation=floor; state.vy=0; }
   }
-  const floor = terrainHeight(p.x, p.z, index);
-  let impact = 0;
-  if (state.airborne || state.elevation > floor + .01) {
-    state.airborne = true;
-    state.vy -= 9.81 * dt; state.elevation += state.vy * dt;
-    if (state.elevation <= floor) { impact = -state.vy; state.elevation = floor; state.vy = 0; state.airborne = false; }
+  let floor=actorSupport(p.x,p.z,index,vehicles,state.elevation+.002);
+  if (!state.airborne && state.elevation-floor<=STEP_HEIGHT+.001) { state.elevation=floor; state.vy=0; }
+  else {
+    state.airborne=true;
+    const previous=state.elevation; state.vy-=9.81*dt; let next=previous+state.vy*dt;
+    if (state.vy>0) {
+      let ceiling=Infinity;
+      for (const b of actorSolids(p.x,p.z,FOOT_RADIUS,index,vehicles)) if (b.enabled!==false && rectangleContact(p.x,p.z,FOOT_RADIUS,b).touches && (b.y||0)>=STREET_Y+previous+BODY_HEIGHT-.01) ceiling=Math.min(ceiling,(b.y||0)-STREET_Y-BODY_HEIGHT-.006);
+      if (next>ceiling) { next=Math.max(previous,ceiling); state.vy=0; }
+    }
+    floor=actorSupport(p.x,p.z,index,vehicles,previous+.002);
+    if (state.vy<=0 && next<=floor+.001) { impact=-state.vy; next=floor; state.vy=0; state.airborne=false; }
+    state.elevation=next;
   }
-  p.y = .18 + state.elevation;
-  return { hit, impact };
+  p.y=ROOT_Y+state.elevation;
+  return { hit, impact, distance: Math.hypot(p.x-originalX,p.z-originalZ) };
 }
 export function jumpWalker(state) { if (!state.airborne) { state.airborne = true; state.vy = 5.5; return true; } return false; }
 export function moveVehicle(car, dx, dz, index, vehicles) {
@@ -68,7 +132,7 @@ export function moveVehicle(car, dx, dz, index, vehicles) {
       if (!car.airborne && floor > (car.elevation || 0) + .75) return 10000;
       const y = .18 + Math.max(car.elevation || 0, car.airborne ? 0 : floor);
       const nearby = index.query ? index.query(px, pz, radius) : index;
-      for (const b of [...nearby, ...vehicles.filter(c => c !== car && !c.submerged).map(carCollider)]) {
+      for (const b of [...nearby, ...vehicles.filter(c => c !== car && !c.submerged && Math.abs(c.mesh.position.x - px) < 7 && Math.abs(c.mesh.position.z - pz) < 7).map(carCollider)]) {
         if (b.enabled === false || y >= (b.y || 0) + (b.h ?? 100) - .005 || y + 1.6 <= (b.y || 0)) continue;
         const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0), lx = Math.abs((px - b.x) * c - (pz - b.z) * s), lz = Math.abs((px - b.x) * s + (pz - b.z) * c);
         const distance = Math.hypot(Math.max(0, lx - b.w / 2), Math.max(0, lz - b.d / 2));
@@ -78,9 +142,16 @@ export function moveVehicle(car, dx, dz, index, vehicles) {
     return score;
   }
   function free(x, z) { return cost(x, z) <= cost(p.x, p.z) + .00001; }
+  function entryAllowed(x,z) {
+    for (const offset of [-1.3,0,1.3]) {
+      const length=offset*(car.mesh.scale?.z||1), ox=Math.sin(car.yaw)*length, oz=Math.cos(car.yaw)*length;
+      if (!rampEntryAllowed(p.x+ox,p.z+oz,x+ox,z+oz,car.elevation||0,radius,car.airborne)) return false;
+    }
+    return true;
+  }
   for (let i = 0; i < steps; i++) {
-    if (free(p.x + dx / steps, p.z)) p.x += dx / steps; else hit = true;
-    if (free(p.x, p.z + dz / steps)) p.z += dz / steps; else hit = true;
+    if (entryAllowed(p.x+dx/steps,p.z) && free(p.x + dx / steps, p.z)) p.x += dx / steps; else hit = true;
+    if (entryAllowed(p.x,p.z+dz/steps) && free(p.x, p.z + dz / steps)) p.z += dz / steps; else hit = true;
   }
   return hit;
 }

@@ -38,7 +38,11 @@ test('Waffenladen: Geld, Munition, Schuss und gespeichertes Inventar', async ({ 
 });
 test('Verkehr hält vor Personen; Fahrer herauswerfen löst Fahndung aus', async ({ page }) => {
   await page.goto('/'); await page.getByRole('button',{name:/Jetzt spielen/}).click(); await expect(page.locator('#loading')).toBeHidden(); await inspectScene(page);
-  await page.evaluate(() => { const scene=window.__testScene, cars=scene.children.filter(o=>o.name==='vehicle'), car=cars[8]; scene.getObjectByName('player').position.set(car.position.x,.18,car.position.z+4); });
-  await page.waitForTimeout(1000); await page.keyboard.press('e');
+  await expect(page.locator('#viewport canvas')).toHaveAttribute('data-photo-assets','ready',{timeout:25000});
+  await expect(page.locator('#viewport canvas')).toHaveAttribute('data-detailed-car','ready',{timeout:20000});
+  await page.evaluate(() => { const scene=window.__testScene,car=scene.children.find(o=>o.name==='vehicle'&&o.userData.traffic); window.__testTrafficCarId=car.id;scene.getObjectByName('player').position.set(car.position.x+Math.sin(car.rotation.y)*4,.18,car.position.z+Math.cos(car.rotation.y)*4); });
+  let previous=null,stable=0;
+  await expect.poll(async()=>{const p=await page.evaluate(()=>window.__testScene.getObjectById(window.__testTrafficCarId).position.toArray());stable=previous&&Math.hypot(p[0]-previous[0],p[2]-previous[2])<.01?stable+1:0;previous=p;return stable;},{intervals:[200],timeout:8000}).toBeGreaterThanOrEqual(3);
+  await page.keyboard.press('e');
   await expect(page.locator('#mode')).toHaveText('AM STEUER'); await expect(page.locator('#wanted-stars')).toContainText('★');
 });

@@ -15,7 +15,7 @@ export function createCharacter(mat, rounded) {
     piece(hip, capsule, '#262a36', 0, -.17, 0, .22, .36, .24);
     const knee = new THREE.Group(); knee.name = 'knee'; knee.position.y = -.34; hip.add(knee);
     piece(knee, capsule, '#262a36', 0, -.17, 0, .2, .35, .22);
-    piece(knee, rounded, '#293035', 0, -.35, .07, .24, .12, .38);
+    piece(knee, rounded, '#293035', 0, -.41, .07, .24, .12, .38);
   }
   for (const side of [-1, 1]) {
     const shoulder = new THREE.Group(); shoulder.position.set(side * .38, 1.39, 0); actor.add(shoulder);
@@ -32,7 +32,13 @@ export function animateCharacter(actor, { time = 0, moving = false, swimming = f
   for (let i = 0; i < 2; i++) {
     const leg = actor.children[2 + i], arm = actor.children[4 + i], wave = Math.sin(phase + i * Math.PI);
     leg.rotation.x = airborne ? -.25 : moving ? wave * (swimming ? .3 : .65) : 0;
-    leg.children[1].rotation.x = airborne ? .8 : moving ? Math.max(0, -wave) * .8 : .04;
+    leg.children[1].rotation.x = airborne ? .8 : moving ? Math.max(0, -wave) * .8 : 0;
+    leg.position.y = .76;
+    if (!airborne && !swimming) {
+      const thigh = leg.rotation.x, shin = thigh + leg.children[1].rotation.x;
+      const sole = .76 - .34*Math.cos(thigh) - .41*Math.cos(shin) - .07*Math.sin(shin) - .06*Math.abs(Math.cos(shin)) - .19*Math.abs(Math.sin(shin));
+      leg.position.y += Math.max(0, -.05 - sole);
+    }
     arm.rotation.x = aiming ? -1.05 : airborne ? -.7 : swimming ? wave * 1.6 : moving ? -wave * .45 : .02;
     arm.rotation.z = swimming ? (i ? -1 : 1) * .4 : (i ? -.06 : .06);
     arm.children[1].rotation.x = aiming ? -.55 : swimming ? -.4 - Math.max(0, wave) * .6 : -.12;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inWater, SHORE, ROADS } from './world.js';
-import { rampSurface, RAMPS, damageVehicle, newLawState, reportCrime, updateLaw, nextPoliceNode, updateJump } from './systems.js';
+import { rampSurface, RAMPS, CAR_GROUND_Y, damageVehicle, newLawState, reportCrime, updateLaw, nextPoliceNode, updateJump } from './systems.js';
 
 test('Schäden bis zum Totalschaden, kleine Berührungen bleiben harmlos', () => {
   const car = { health: 100 };
@@ -45,7 +45,7 @@ test('Rampenoberfläche und physischer Sprung mit Landung', () => {
   let highest = car.elevation, landed = 0;
   for (let i = 0; i < 200; i++) { landed = Math.max(landed, updateJump(car, .016)); highest = Math.max(highest, car.elevation); }
   assert.ok(highest > ramp.height); assert.ok(landed > 0);
-  assert.equal(car.airborne, false); assert.equal(car.mesh.position.y, .18);
+  assert.equal(car.airborne, false); assert.equal(car.mesh.position.y, CAR_GROUND_Y);
 });
 test('Wasser beginnt erst außerhalb der Insel', () => {
   assert.equal(inWater(0, SHORE), false);

@@ -1,26 +1,44 @@
 import * as THREE from './vendor/three.module.js';
 export function createEffects(scene) {
-  const active = [];
+  const active=[];
+  // Reuse a light: adding/removing lights mid-explosion would recompile city shaders.
+  const flash=new THREE.PointLight('#ffad58',0,24,2);scene.add(flash);
   return {
-    tracer(from, to, color = '#ffdb8d') {
-      const object = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from, to]), new THREE.LineBasicMaterial({ color })); scene.add(object); active.push({ object, age: 0, duration: .09 });
+    tracer(from,to,color='#ffdb8d') {
+      const object=new THREE.Line(new THREE.BufferGeometry().setFromPoints([from,to]),new THREE.LineBasicMaterial({color}));scene.add(object);active.push({object,age:0,duration:.09});
     },
     explode(position) {
-      const object = new THREE.Group(); object.position.copy(position); scene.add(object);
-      for (let i = 0; i < 12; i++) {
-        const particle = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: i % 3 ? '#f79931' : '#ffe3a2', transparent: true, opacity: .9, depthWrite: false }));
-        particle.userData.direction = new THREE.Vector3(Math.sin(i * 2.4), .3 + (i % 4) * .3, Math.cos(i * 2.4)); object.add(particle);
+      const object=new THREE.Group();object.name='explosion';object.position.copy(position);scene.add(object);
+      for(let i=0;i<18;i++) {
+        const particle=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({color:i%3?'#ff8b24':'#fff0c4',transparent:true,opacity:.95,depthWrite:false}));
+        particle.userData.direction=new THREE.Vector3(Math.sin(i*2.4),.25+(i%4)*.3,Math.cos(i*2.4));particle.userData.kind='fire';object.add(particle);
       }
-      active.push({ object, age: 0, duration: 1.5, explosion: true });
+      for(let i=0;i<8;i++) {
+        const smoke=new THREE.Mesh(new THREE.IcosahedronGeometry(1,2),new THREE.MeshBasicMaterial({color:i%2?'#353b40':'#5e5c57',transparent:true,opacity:0,depthWrite:false}));
+        smoke.userData.kind='smoke';smoke.userData.direction=new THREE.Vector3(Math.sin(i*2.4)*.8,1+i*.12,Math.cos(i*2.4)*.8);object.add(smoke);
+      }
+      const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:'#ffd59b',transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));
+      ring.rotation.x=-Math.PI/2;ring.position.y=.12;ring.userData.kind='ring';object.add(ring);
+      active.push({object,age:0,duration:4.5,explosion:true});
     },
     update(dt) {
-      for (let i = active.length - 1; i >= 0; i--) {
-        const effect = active[i]; effect.age += dt;
-        if (effect.explosion) effect.object.children.forEach((p, index) => {
-          p.position.copy(p.userData.direction).multiplyScalar(effect.age * (4 + index % 3)); p.position.y += effect.age;
-          p.scale.setScalar(.3 + effect.age * 1.5); p.material.opacity = Math.max(0, .9 - effect.age * .7);
-        });
-        if (effect.age > effect.duration) { scene.remove(effect.object); effect.object.traverse(child => { child.geometry?.dispose(); if (child.material) child.material.dispose(); }); active.splice(i, 1); }
+      flash.intensity=0;
+      for(let i=active.length-1;i>=0;i--) {
+        const effect=active[i];effect.age+=dt;
+        if(effect.explosion) {
+          const light=220*Math.max(0,1-effect.age/.35);
+          if(light>flash.intensity){flash.intensity=light;flash.position.copy(effect.object.position);flash.position.y+=1;}
+          effect.object.children.forEach((p,index)=>{
+            if(p.userData.kind==='ring'){p.scale.setScalar(Math.max(.1,effect.age*24));p.material.opacity=Math.max(0,.8-effect.age*1.6);return;}
+            if(p.userData.kind==='smoke') {
+              p.position.copy(p.userData.direction).multiplyScalar(effect.age*1.4);p.position.y+=1;
+              p.scale.setScalar(.7+effect.age*.9);p.material.opacity=Math.max(0,Math.min(.6,effect.age*2)*(1-effect.age/4.5));return;
+            }
+            p.position.copy(p.userData.direction).multiplyScalar(effect.age*(3+index%3));p.position.y+=effect.age;
+            p.scale.setScalar(.45+Math.min(effect.age,1.1)*1.8);p.material.opacity=Math.max(0,.95-effect.age*.85);
+          });
+        }
+        if(effect.age>effect.duration){scene.remove(effect.object);effect.object.traverse(child=>{child.geometry?.dispose();child.material?.dispose();});active.splice(i,1);}
       }
     },
   };

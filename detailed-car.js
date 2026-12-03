@@ -2,6 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
 // Car Concept, Eric Chadwick / DGG, CC-BY-4.0. See credits.html.
+let modelPromise = null;
 export function dentVehicle(car, force) {
   const part = car.highDetail?.getObjectByName(car.speed < 0 ? 'BodyRearPanelsColor1' : 'BodyHood') || car.body;
   if (!part?.geometry?.attributes.position) return;
@@ -16,6 +17,7 @@ export function dentVehicle(car, force) {
   positions.needsUpdate = true; part.geometry.computeVertexNormals(); part.geometry.computeBoundingSphere();
 }
 export function repairVehicleVisual(car) {
+  car.blastApplied = false;
   const parts = [car.body]; car.highDetail?.traverse(o => { if (o.isMesh) parts.push(o); });
   for (const part of parts) {
     if (part._cityOriginalGeometry) { part.geometry.dispose(); part.geometry = part._cityOriginalGeometry; part._cityOriginalGeometry = null; part.userData.ownDentGeometry = false; }
@@ -25,8 +27,9 @@ export function repairVehicleVisual(car) {
 }
 export async function upgradeDetailedCars(cars, canvas) {
   try {
-    const gltf = await new GLTFLoader().loadAsync(new URL('./assets/car-concept/CarConcept.glb', import.meta.url).href);
-    for (const car of cars.filter((c, i) => i === 0 || c.type === 'sport')) {
+    modelPromise ||= new GLTFLoader().loadAsync(new URL('./assets/car-concept/CarConcept.glb', import.meta.url).href);
+    const gltf = await modelPromise;
+    for (const car of cars.filter((c, i) => !c.highDetail && !c.removed && (i === 0 || c.type === 'sport'))) {
       const model = gltf.scene.clone(true);
       model.traverse(object => {
         if (/emblem|license.?plate/i.test(object.name)) object.visible = false;
@@ -45,9 +48,11 @@ export async function upgradeDetailedCars(cars, canvas) {
       model.scale.setScalar(4.6 / Math.max(size.x, size.z)); model.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(model), center = bounds.getCenter(new THREE.Vector3());
       model.position.set(-center.x, -.82 - bounds.min.y, -center.z);
+      car.visualTop = bounds.max.y - bounds.min.y + .03;
+      car.colliderHeight = car.visualTop;
       for (const child of car.pivot.children) if (child !== car.smoke) child.visible = false;
       car.pivot.add(model); car.highDetail = model; car.detailBaseScale = model.scale.clone();
     }
     canvas.dataset.detailedCar = 'ready';
-  } catch (error) { console.warn('Detailliertes Fahrzeug nicht verfügbar; lokale Ersatzmodelle bleiben aktiv.', error); canvas.dataset.detailedCar = 'fallback'; }
+  } catch (error) { modelPromise = null; console.warn('Detailliertes Fahrzeug nicht verfügbar; lokale Ersatzmodelle bleiben aktiv.', error); canvas.dataset.detailedCar = 'fallback'; }
 }

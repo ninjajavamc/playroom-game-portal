@@ -55,7 +55,8 @@ export function addCityDetails(scene, box, mat, centers, shore, buildings = [], 
     for (let slat = 0; slat < 4; slat++) box(2, .09, .16, tx + 3, .65, tz - .27 + slat * .18, '#9b7c58');
     for (let slat = 0; slat < 3; slat++) box(2, .16, .08, tx + 3, .95 + slat * .2, tz + .34, '#9b7c58');
     for (const side of [-.75, .75]) { box(.14, .65, .65, tx + 3 + side, .32, tz, '#35434a'); box(.1, .9, .1, tx + 3 + side, .95, tz + .34, '#35434a'); }
-    colliders.push({ x: tx + 3, z: tz, y: 0, h: 1.5, w: 2.1, d: .85 });
+    colliders.push({ x: tx + 3, z: tz, y: .605, h: .09, w: 2, d: .72, walkable: true });
+    colliders.push({ x: tx + 3, z: tz + .34, y: .87, h: .56, w: 2, d: .12 });
     box(.6, 1, .6, tx + 5, .6, tz, '#506458');
   }
   // A real place to interact with the police, beside the initial square.

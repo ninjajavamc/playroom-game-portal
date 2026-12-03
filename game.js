@@ -1,24 +1,29 @@
 import * as THREE from './vendor/three.module.js';
 import { LIMIT, SHORE, ROADS, DISTRICTS, MISSIONS, blocked, slide, inWater } from './world.js?v=realism-3';
-import { RAMPS, ESCAPE_DISTANCE, ARREST_SECONDS, driveVehicle, resetAir, damageVehicle, newLawState, reportCrime, updateLaw, nearestRoad, nextPoliceNode, updateJump } from './systems.js?v=realism-3';
+import { RAMPS, ESCAPE_DISTANCE, ARREST_SECONDS, CAR_GROUND_Y, driveVehicle, resetAir, damageVehicle, newLawState, reportCrime, updateLaw, nearestRoad, nextPoliceNode, updateJump } from './systems.js?v=bugfix-5';
+import { attachOrbitCamera } from './orbit-camera.js?v=bugfix-5';
+import { createNavigation } from './navigation.js?v=bugfix-5';
+import { isLocalDeveloper } from './developer-access.js?v=bugfix-5';
+import { bindVehicleAttachments, updateVehicleAttachments, stuntReward } from './vehicle-presentation.js?v=bugfix-5';
+import { applyBlast } from './explosion.js?v=bugfix-5';
 
-import { addCityDetails, roundedGeometry } from './city-details.js?v=realism-3';
+import { addCityDetails, roundedGeometry } from './city-details.js?v=bugfix-5';
 import { POLICE_DESK, EVIDENCE, questGoal, questInfo, interactPolice, loadProgress } from './quests.js?v=realism-3';
 import { HOSPITAL, hurt, updateVitals, respawnData } from './life.js';
 import { attachGlassInput } from './glass-input.js?v=realism-3';
 import { addArchitecture } from './architecture.js?v=realism-3';
-import { setupRealism, clipCamera } from './realism.js?v=photo-4';
-import { spatialIndex, moveWalker, jumpWalker, moveVehicle, terrainHeight, touchesCar, carCollider } from './collision.js?v=realism-3';
-import { createCharacter, animateCharacter } from './character.js?v=realism-3';
+import { setupRealism, clipCamera } from './realism.js?v=bugfix-5';
+import { spatialIndex, moveWalker, jumpWalker, moveVehicle, terrainHeight, touchesCar, carCollider, BODY_HEIGHT } from './collision.js?v=bugfix-5';
+import { createCharacter, animateCharacter } from './character.js?v=bugfix-5';
 import { createProps } from './props.js?v=realism-3';
-import { createTraffic } from './traffic.js?v=realism-3';
-import { createOfficers } from './police.js?v=realism-3';
-import { createEffects } from './effects.js?v=realism-3';
+import { createTraffic } from './traffic.js?v=bugfix-5';
+import { createOfficers } from './police.js?v=bugfix-5';
+import { createEffects } from './effects.js?v=bugfix-5';
 import { createAudio } from './audio.js?v=realism-3';
-import { saveScreenshot } from './screenshot.js?v=photo-4';
+import { saveScreenshot } from './screenshot.js?v=bugfix-5';
 import { setupJoystick } from './joystick.js?v=realism-3';
 import { loadSettings } from './settings.js?v=realism-3';
-import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=realism-3';
+import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=bugfix-5';
 import { addCoastRoad, COAST_POINTS } from './coast-road.js?v=realism-3';
 import { GUN_SHOP, WEAPONS, purchase, loadInventory, gunModel, shootRay } from './weapons.js?v=realism-3';
 
@@ -44,7 +49,7 @@ export function createGame(onQuit) {
     const mesh = new THREE.Mesh(cube, mat(color, emissive));
     mesh.scale.set(w, h, d); mesh.position.set(x, y, z);
     if (batching && parent === scene) {
-      if (w >= .1 && d >= .1 && w < 60 && d < 60 && h >= .08) staticColliders.push({ x, z, y: y - h / 2, w, d, h, walkable: h <= .4 && y + h / 2 <= .8 });
+      if (w >= .05 && d >= .05 && w < 60 && d < 60 && h >= .08) staticColliders.push({ x, z, y: y - h / 2, w, d, h, walkable: h <= .4 && y + h / 2 <= .8 });
       mesh.updateMatrix();
       if (!staticBatches.has(mesh.material)) staticBatches.set(mesh.material, []);
       staticBatches.get(mesh.material).push(mesh.matrix.clone());
@@ -202,7 +207,7 @@ export function createGame(onQuit) {
     box(1.95, .15, .12, 0, .5, -2.33, '#a9b0b4', group);
     box(.8, .22, .04, 0, .74, 2.35, '#232a31', group);
     box(.48, .14, .04, 0, .67, -2.36, '#e6ded1', group);
-    group.position.set(x, .18, z); group.rotation.y = yaw;
+    group.position.set(x, CAR_GROUND_Y, z); group.rotation.y = yaw;
     const smoke = new THREE.Group(); group.add(smoke); smoke.visible = false;
     const smokeMat = new THREE.MeshBasicMaterial({ color: '#333844', transparent: true, opacity: .6, depthWrite: false });
     for (let i = 0; i < 4; i++) {
@@ -215,24 +220,44 @@ export function createGame(onQuit) {
     if (type === 'compact') group.scale.set(.95, .95, .9);
     if (type === 'sport') group.scale.y = .88;
     if (type === 'van') group.scale.set(1.05, 1.18, 1.08);
-    return { mesh: group, pivot, body, cabin, originalPaint: body.material.color.getHex(), type, carName: spec[0], maxSpeed: spec[1], acceleration: spec[2], speed: 0, yaw, start: { x, z, yaw }, health: 100, stolen: false,
+    const car = { mesh: group, pivot, body, cabin, originalPaint: body.material.color.getHex(), type, carName: spec[0], maxSpeed: spec[1], acceleration: spec[2], speed: 0, yaw, start: { x, z, yaw }, health: 100, stolen: false,
       elevation: 0, airborne: false, verticalSpeed: 0, pitch: 0, lastRamp: null, hitCooldown: 0, smoke, wheels, steer: 0, roll: 0, suspensionPitch: 0,
       contact: visuals.contactShadow(2.8, 5.2) };
+    bindVehicleAttachments(car); updateVehicleAttachments(car); return car;
   }
   const cars = [makeCar(-4, 18, '#cd8658'), makeCar(52, -64, '#7697b3', Math.PI, 'sport'), makeCar(-100, 66, '#b8b7a3', 0, 'compact'), makeCar(92, 116, '#a76b75', Math.PI, 'van')];
   for (const [x, z] of [[-196, 60], [192, -116], [244, 212], [-240, -172]]) cars.push(makeCar(x, z, '#728a82'));
+  cars[0].authorized = true; cars[0].playerOwned = true;
+  // Two curb-parked cars per road, distributed between blocks rather than intersections.
+  for (let i=0;i<ROADS.length;i++) for (const axis of ['x','z']) for (const side of [-1,1]) {
+    const along=centers[(i*5+(side>0?7:0))%centers.length]+(side>0?6:-6);
+    for (const offset of [0,6,-6]) {
+      const x=axis==='x'?ROADS[i]+side*6.1:along+offset, z=axis==='z'?ROADS[i]+side*6.1:along+offset;
+      const heading=axis==='x'?(side<0?0:Math.PI):(side<0?Math.PI/2:-Math.PI/2);
+      if(Math.min(...ROADS.map(r=>Math.abs(r-(axis==='x'?z:x))))<12||[-1.2,0,1.2].some(o=>blocked(x+Math.sin(heading)*o,z+Math.cos(heading)*o,1.06,obstacles,.14,1.8))||cars.some(c=>Math.hypot(c.mesh.position.x-x,c.mesh.position.z-z)<6))continue;
+      cars.push(makeCar(x,z,['#7d929a','#b79a83','#8d9092','#677b68'][i%4],heading,'compact'));break;
+    }
+  }
   const trafficRoute = [[-240, -240], [-240, 240], [240, 240], [240, -240]];
   for (let i = 0; i < 4; i++) {
     const [x, z] = trafficRoute[i];
     const car = makeCar(x, z, ['#aeb4ad', '#557789', '#a96f58', '#7a7296'][i]);
-    car.traffic = { route: trafficRoute, index: (i + 1) % 4 }; car.hasDriver = true; cars.push(car);
+    car.traffic = { route: trafficRoute, index: (i + 1) % 4 }; car.hasDriver = true; car.mesh.userData.traffic = true; cars.push(car);
+  }
+  for (const size of [96,336]) {
+    const route=[[-size,-size],[-size,size],[size,size],[size,-size]];
+    for(let i=0;i<8;i++) {
+      const edge=Math.floor(i/2),a=route[edge],b=route[(edge+1)%4],t=i%2 ? .65 : .18;
+      const car=makeCar(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,['#b7b3a5','#587d8d','#9c7160','#8c8893'][i%4]);
+      car.traffic={route,index:(edge+1)%4};car.hasDriver=true;car.mesh.userData.traffic=true;cars.push(car);
+    }
   }
   const police = [[-96, -96], [144, -48], [-144, 96]].map(([x, z], i) => {
     const car = makeCar(x, z, '#d9dce2');
     box(2.12, .48, 1.8, 0, .83, 0, '#263546', car.mesh);
-    box(1.3, .15, .55, 0, 1.65, 0, '#202b36', car.mesh);
-    const red = box(.55, .22, .45, -.36, 1.79, 0, '#ff4458', car.mesh, true);
-    const blue = box(.55, .22, .45, .36, 1.79, 0, '#569bff', car.mesh, true);
+    box(1.3, .15, .55, 0, 1.58, 0, '#202b36', car.mesh);
+    const red = box(.55, .22, .45, -.36, 1.74, 0, '#ff4458', car.mesh, true);
+    const blue = box(.55, .22, .45, .36, 1.74, 0, '#569bff', car.mesh, true);
     return { ...car, node: { x, z }, waypoint: { x, z }, red, blue, patrolIndex: i, local: false };
   });
   const person = createCharacter(mat, rounded); person.name = 'player'; scene.add(person);
@@ -266,15 +291,19 @@ export function createGame(onQuit) {
   let running = false, paused = false, frame = 0, last = 0, driving = null, yaw = 0, walkTime = 0;
   let mission = 0, completed = 0, money = 0, toastUntil = 0;
   const quest = { stage: 'idle', cooldown: 0 };
-  let mapOpen = false;
+  let mapOpen = false, mapZoom = 1;
+  const mapCentre = { x: 0, z: 0 };
   const vitals = { health: 100, oxygen: 100 };
+  const developer = { enabled: isLocalDeveloper(location.href), flying: false, god: isLocalDeveloper(location.href), speed: 30 };
+  let developerPhone = null, developerRequested = false, developerPhoneOpen = false, measuredPlayerSpeed = 0, dispatchTimer = 0;
+  const hurtPlayer = amount => { if (!developer.god) hurt(vitals, amount); };
   let respawning = null, respawnTimer = 0;
   const law = newLawState();
   let simTime = 0, recoveryCooldown = 0, lastForwardTap = -1000, sprint = false, punchTime = 0, stepSound = 0;
   const walker = { position: person.position, elevation: 0, vy: 0, airborne: false };
   const stick = { x: 0, y: 0, active: false, started: false }, joystick = setupJoystick($('#joystick'), $('#joystick-knob'), stick);
   let stickHeading = 0;
-  const officers = createOfficers(scene, police, civilianTemplate, mat, effects, amount => hurt(vitals, amount), damageVehicle, () => sound.effect('shot'));
+  const officers = createOfficers(scene, police, civilianTemplate, mat, effects, hurtPlayer, damageVehicle, () => sound.effect('shot'));
   const allCars = [...cars, ...police];
   let settings = loadSettings(), detailedRequested = false, shopOpen = false, shopKind = 'weapons', aiming = false;
   let inventory; try { inventory = loadInventory(localStorage); } catch { inventory = { owned: {}, ammo: {}, equipped: null }; }
@@ -293,6 +322,8 @@ export function createGame(onQuit) {
   visuals.prepareScene();
   const keys = new Set();
   const look = new THREE.Vector3(), desired = new THREE.Vector3(), cameraAnchor = new THREE.Vector3();
+  const orbit = attachOrbitCamera(renderer.domElement, () => running && !paused && !mapOpen && !shopOpen && !developerPhoneOpen && !respawning && !waterEscape);
+  const navigation = createNavigation(scene, $('#city-map'), () => driving ? driving.mesh.position : person.position, () => obstacles, () => { if(mapOpen)drawMap(driving ? driving.mesh.position : person.position,$('#city-map').getContext('2d'),true); }, () => ({extent:(LIMIT+8)/mapZoom,x:mapCentre.x,z:mapCentre.z}));
   function updateMission() {
     const active = quest.stage !== 'idle';
     evidenceBag.visible = quest.stage === 'pickup' && (quest.jobIndex || 0) < 2;
@@ -343,15 +374,68 @@ export function createGame(onQuit) {
     driving = null; swimming = false; waterEscape = null; Object.assign(walker, { elevation: 0, vy: 0, airborne: false }); officers.reset();
     Object.assign(vitals, { health: result.health, oxygen: result.oxygen });
     person.visible = true; person.position.set(result.position.x, .18, result.position.z); person.rotation.set(0, 0, 0); yaw = 0;
-    money = result.money; Object.assign(law, newLawState());
+    money = result.money; Object.assign(law, newLawState()); dispatchTimer = 0;
     quest.stage = 'idle'; quest.cooldown = 5; updateMission(); saveProgress();
-    police.forEach(cop => { cop.mesh.position.set(cop.start.x, .18, cop.start.z); cop.node = { x: cop.start.x, z: cop.start.z }; cop.waypoint = { ...cop.node }; cop.local = false; });
+    police.forEach(cop => { cop.mesh.position.set(cop.start.x, CAR_GROUND_Y, cop.start.z); cop.node = { x: cop.start.x, z: cop.start.z }; cop.waypoint = { ...cop.node }; cop.local = false; });
     $('#respawn-overlay').hidden = true; $('#water-overlay').hidden = true;
     respawning = null; $('#pause-button').focus();
     toast(kind === 'hospital' ? 'Wieder gesund! Du bist am Krankenhaus. Dein Abenteuer geht weiter.' : 'Erwischt! Du bist an der Polizeiwache. Jetzt geht es weiter.', 6);
   }
   function saveProgress() {
     try { localStorage.setItem('playroom-city-v1', JSON.stringify({ completed, money })); } catch { /* Optional storage. */ }
+  }
+  async function setupDeveloper() {
+    if (!developer.enabled || developerRequested) return;
+    developerRequested = true;
+    try {
+      const { createDeveloperPhone } = await import('./developer-tools.js?v=bugfix-5');
+      const teleport = point => {
+        if (driving) driving.speed = 0;
+        driving = null; waterEscape = null; swimming = false; person.visible = true;
+        $('#water-overlay').hidden = true;
+        let x=THREE.MathUtils.clamp(point.x,-SHORE+8,SHORE-8), z=THREE.MathUtils.clamp(point.z,-SHORE+8,SHORE-8);
+        if(blocked(x,z,.4,obstacles,.14,2)) { if(Math.abs(x-nearestRoad(x))<Math.abs(z-nearestRoad(z)))x=nearestRoad(x);else z=nearestRoad(z); }
+        const floor=terrainHeight(x,z,obstacles);person.position.set(x,.18+floor,z);
+        Object.assign(walker,{elevation:floor,vy:0,airborne:false});person.rotation.set(0,yaw,0);
+        camera.position.set(x-6,.18+floor+4,z-6);return 'Zum Ziel versetzt.';
+      };
+      const wreck = quick => {
+        const p=driving?driving.mesh.position:person.position,car=driving||cars.filter(c=>!c.submerged&&c.mesh.position.distanceTo(p)<20).sort((a,b)=>a.mesh.position.distanceTo(p)-b.mesh.position.distanceTo(p))[0];
+        if(!car)return 'Kein Auto in 20 m Nähe. Erst ein Testauto spawnen.';
+        car.health=0;car.speed=0;car.wreckTimer=quick?7.5:0;car.exploded=false;car.blastApplied=false;
+        return quick?'Testexplosion in 0,5 s nach dem Schließen des Handys.':'Brandtimer gestartet: 8 Sekunden bis zur Explosion.';
+      };
+      developerPhone = createDeveloperPhone({
+        running:()=>running,
+        setOpen(value){developerPhoneOpen=value;keys.clear();mouseForward=false;joystick.reset();orbit.stop();sound.stop();if(value){if(paused)pause(false);mapOpen=false;$('#city-map-overlay').hidden=true;}},
+        setFlying(value){
+          if(driving){person.position.copy(driving.mesh.position);person.position.y+=2;driving.speed=0;driving=null;person.visible=true;}
+          developer.flying=value;swimming=false;waterEscape=null;$('#water-overlay').hidden=true;
+          scene.fog.near=value?600:110;scene.fog.far=value?1500:430;camera.far=value?1600:650;camera.updateProjectionMatrix();
+          if(!value){yaw=person.rotation.y;cameraHeading=yaw;orbit.state.yaw=0;}
+          if(!value&&blocked(person.position.x,person.position.z,.35,obstacles,person.position.y-.04,2))person.position.x=nearestRoad(person.position.x);
+          Object.assign(walker,{elevation:Math.max(0,person.position.y-.18),vy:0,airborne:!value});
+        },
+        setGod:value=>{developer.god=value;},setSpeed:value=>{developer.speed=value;},
+        spawn(type){
+          if(cars.filter(c=>c.developerSpawn).length>=12)return 'Maximal 12 zusätzliche Testautos pro Sitzung.';
+          const p=driving?driving.mesh.position:person.position,heading=cameraHeading+orbit.state.yaw,candidates=[];
+          for(const d of [8,12,16]){const x=p.x+Math.sin(heading)*d,z=p.z+Math.cos(heading)*d;candidates.push({x,z},{x:nearestRoad(x),z},{x,z:nearestRoad(z)});}
+          const point=candidates.find(q=>(q.x-p.x)*Math.sin(heading)+(q.z-p.z)*Math.cos(heading)>4&&!inWater(q.x,q.z)&&!blocked(q.x,q.z,2.6,obstacles,.14,2)&&allCars.every(c=>Math.hypot(c.mesh.position.x-q.x,c.mesh.position.z-q.z)>6));
+          if(!point)return 'Vor dir ist kein freier Stellplatz. Etwas weiter zur Straße gehen.';
+          const car=makeCar(point.x,point.z,'#779eaa',heading,type);car.authorized=true;car.playerOwned=true;car.developerSpawn=true;cars.push(car);allCars.push(car);visuals.prepareScene();
+          if(settings.quality!=='low'&&['sport','sedan'].includes(type))upgradeDetailedCars([car],renderer.domElement);
+          return `${car.carName} vor dir gespawnt.`;
+        },
+        heal(){vitals.health=100;vitals.oxygen=100;respawning=null;$('#respawn-overlay').hidden=true;for(const car of allCars)if(!car.submerged&&car.mesh.position.distanceTo(driving?driving.mesh.position:person.position)<10){car.health=100;car.exploded=false;car.wreckTimer=0;repairVehicleVisual(car);resetAir(car);car.mesh.position.y=CAR_GROUND_Y+terrainHeight(car.mesh.position.x,car.mesh.position.z,obstacles);}return 'Gesundheit und nahe Fahrzeuge wiederhergestellt.';},
+        damage:()=>wreck(false),explode:()=>wreck(true),
+        money(){money+=10000;saveProgress();updateMission();return '$10.000 hinzugefügt.';},
+        clearLaw(){Object.assign(law,newLawState());dispatchTimer=0;officers.reset();return 'Fahndung gelöscht.';},
+        toWaypoint(){return navigation.state.waypoint?teleport(navigation.state.waypoint):'Zuerst auf der Karte ein Ziel markieren.';},
+        toStart:()=>teleport({x:1,z:12}),map:()=>toggleMap(true),
+      });
+      if(!running)developerPhone.hide();
+    } catch(error) { developerRequested=false; console.warn('Lokales Entwickler-Handy konnte nicht geladen werden.',error); }
   }
   function interact() {
     if (!running || paused || mapOpen || waterEscape || respawning) return;
@@ -386,7 +470,8 @@ export function createGame(onQuit) {
     if (money < cost) { $('#shop-money').textContent = `Nicht genug Geld: $${cost} nötig.`; return; }
     const freeZ = [-18, -30, -42, -60].find(z => allCars.every(c => Math.hypot(c.mesh.position.x - 48, c.mesh.position.z - z) > 6));
     if (freeZ === undefined) { $('#shop-money').textContent = 'Der Parkplatz ist belegt. Erst Platz machen.'; return; }
-    const car = makeCar(48, freeZ, '#718b98', 0, type); car.authorized = true; cars.push(car); allCars.push(car);
+    const car = makeCar(48, freeZ, '#718b98', 0, type); car.authorized = true; car.playerOwned = true; cars.push(car); allCars.push(car);
+    if(settings.quality!=='low'&&type==='sport')upgradeDetailedCars([car],renderer.domElement);
     money -= cost; saveProgress(); updateMission(); visuals.prepareScene();
     $('#shop-money').textContent = `${car.carName} gekauft. Abholung an der Straße bei 48 / ${freeZ}. Geld: $${money}`;
   });
@@ -395,16 +480,22 @@ export function createGame(onQuit) {
     mapOpen = value; keys.clear(); mouseForward = false;
     $('#city-map-overlay').hidden = !mapOpen;
     if (mapOpen) {
-      drawMap(driving ? driving.mesh.position : person.position, $('#city-map').getContext('2d'), true);
+      const p=driving?driving.mesh.position:person.position;mapCentre.x=mapZoom===1?0:p.x;mapCentre.z=mapZoom===1?0:p.z;
+      drawMap(p, $('#city-map').getContext('2d'), true);
       $('#close-map').focus();
     } else $('#map-button').focus();
   }
   $('#map-button').onclick = () => toggleMap();
   $('#close-map').onclick = () => toggleMap(false);
+  function zoomMap(value){mapZoom=THREE.MathUtils.clamp(value,1,4);const p=driving?driving.mesh.position:person.position;mapCentre.x=mapZoom===1?0:p.x;mapCentre.z=mapZoom===1?0:p.z;drawMap(p,$('#city-map').getContext('2d'),true);}
+  $('#map-zoom-in').onclick=()=>zoomMap(mapZoom+1);$('#map-zoom-out').onclick=()=>zoomMap(mapZoom-1);$('#map-overview').onclick=()=>zoomMap(1);
   $('#touch-interact').onclick = interact;
   function crime(message, severity = 1) {
     if (quest.stage !== 'idle') { quest.stage = 'idle'; quest.cooldown = 10; updateMission(); }
+    const firstAlert = !law.heat;
     reportCrime(law, severity);
+    if (message.includes('Fahrer') && firstAlert) dispatchTimer = 5;
+    else if (!message.includes('Fahrer')) dispatchTimer = 0;
     toast(`★ ${message} · Polizei alarmiert!`, 4);
   }
   function impact(car, force, illegal = false) {
@@ -412,7 +503,7 @@ export function createGame(onQuit) {
     car.hitCooldown = .7;
     cameraShake = Math.min(.15, force * .004); sound.effect('crash');
     damageVehicle(car, force); dentVehicle(car, force);
-    if (car === driving) hurt(vitals, Math.max(0, force - 8) * .85);
+    if (car === driving) hurtPlayer(Math.max(0, force - 8) * .85);
     toast(car.health <= 0 ? 'Totalschaden! E: aussteigen · F: Pannenhilfe' : `Crash! Fahrzeugzustand: ${Math.ceil(car.health)} %`);
     if (car.health <= 0) car.speed = 0;
   }
@@ -424,7 +515,7 @@ export function createGame(onQuit) {
     if (Math.abs(car.speed) > 1 || car.airborne) return toast('Halte für die Pannenhilfe zuerst an.');
     const freeZ = [-48, -60, -72, -84].find(z => allCars.every(other => other === car || Math.hypot(other.mesh.position.x, other.mesh.position.z - z) > 6));
     if (freeZ === undefined) return toast('Die Werkstatt-Zufahrt ist belegt. Erst Platz machen.');
-    car.mesh.position.set(0, .18, freeZ); car.mesh.rotation.set(0, 0, 0);
+    car.mesh.position.set(0, CAR_GROUND_Y, freeZ); car.mesh.rotation.set(0, 0, 0);
     Object.assign(car, { health: 100, speed: 0, yaw: 0, elevation: 0, airborne: false, verticalSpeed: 0, pitch: 0, lastRamp: null, submerged: false });
     resetAir(car); repairVehicleVisual(car); car.exploded = false; car.wreckTimer = 0;
     swimming = false; person.rotation.x = 0;
@@ -434,7 +525,7 @@ export function createGame(onQuit) {
     toast('Pannenhilfe: Auto in der blauen Werkstatt repariert.');
   }
   function pause(value) {
-    paused = value; keys.clear(); mouseForward = false; joystick.reset(); sound.stop();
+    paused = value; keys.clear(); mouseForward = false; joystick.reset(); orbit.stop(); sound.stop();
     if (paused) { mapOpen = false; $('#city-map-overlay').hidden = true; }
     $('#pause-overlay').hidden = !paused;
     $('#pause-button').textContent = paused ? '▶ Weiter' : 'Ⅱ Pause';
@@ -450,7 +541,7 @@ export function createGame(onQuit) {
       for (const [dx, dz] of options) {
         const x = p.x + dx, z = p.z + dz;
         const floor = terrainHeight(x, z, obstacles), point = { x, y: .18 + floor, z };
-        if (!blocked(x, z, .32, obstacles, point.y, 1.72) && allCars.every(other => !touchesCar(other, point, .32))) {
+        if (!blocked(x, z, .32, obstacles, point.y-.04, BODY_HEIGHT) && allCars.every(other => !touchesCar(other, point, .32))) {
           person.position.set(x, point.y, z); Object.assign(walker, { elevation: floor, vy: 0, airborne: false }); person.visible = true; yaw = driving.yaw;
           driving.speed = 0; driving = null; toast('Zu Fuß unterwegs. Mit E steigst du wieder ein.'); return;
         }
@@ -468,7 +559,7 @@ export function createGame(onQuit) {
         pedestrians.push({ mesh, route: [[mesh.position.x, mesh.position.z + 24], [mesh.position.x, mesh.position.z - 24]], index: 0, speed: 2.5, down: 0, health: 100, phase: 0, walker: { position: mesh.position, elevation: 0, vy: 0 } });
         car.hasDriver = false; crime('Fahrer aus dem Auto geworfen');
       }
-      driving = car; car.traffic = null; yaw = car.yaw; person.visible = false;
+      driving = car; car.traffic = null; car.mesh.userData.traffic = false; yaw = car.yaw; person.visible = false;
       toast('W/S: Gas · A/D: Lenken · Shift: Driften · Leertaste: Bremse');
     }
   }
@@ -478,7 +569,8 @@ export function createGame(onQuit) {
     const target = driving ? driving.mesh.position : person.position;
     const spawn = driving ? [[-4,18],[-4,30],[4,30],[-4,42]].find(([x,z]) => allCars.every(other => other === driving || Math.hypot(other.mesh.position.x-x, other.mesh.position.z-z)>6)) : [1,12];
     if (!spawn) return toast('Der Startbereich ist belegt. Bitte zuerst Platz machen.');
-    target.set(spawn[0], .18, spawn[1]);
+    target.set(spawn[0], driving ? CAR_GROUND_Y : .18, spawn[1]);
+    orbit.recenter();
     if (driving) {
       Object.assign(driving, { speed: 0, yaw: 0, elevation: 0, airborne: false, verticalSpeed: 0, pitch: 0, lastRamp: null });
       driving.mesh.rotation.set(0, 0, 0); resetAir(driving);
@@ -491,13 +583,13 @@ export function createGame(onQuit) {
     if (!running) return;
     sound.unlock();
     const key = keyName(event.key);
-    if (shopOpen) return;
+    if (shopOpen || developerPhoneOpen) return;
     if (key === 'q') { aiming = !aiming; return; }
     if (key === 'j' && !event.repeat) { attack(); return; }
     if ((key === '1' || key === '2') && !event.repeat) { const type = key === '1' ? 'pistol' : 'carbine'; if (inventory.owned[type]) { inventory.equipped = type; saveInventory(); } return; }
     if (key === 'p') { event.preventDefault(); capture(); return; }
     if (key === 'w' && !event.repeat) { sprint = performance.now() - lastForwardTap < 300; lastForwardTap = performance.now(); }
-    if (key === ' ' && !event.repeat && !driving && !swimming && !paused && !mapOpen && !waterEscape) jumpWalker(walker);
+    if (key === ' ' && !event.repeat && !driving && !swimming && !developer.flying && !paused && !mapOpen && !waterEscape) jumpWalker(walker);
     if (['w', 'a', 's', 'd', ' ', 'e', 'r', 'f', 'i', 'm', 'escape'].includes(key)) event.preventDefault();
     if (event.repeat && ['e', 'r', 'f', 'i', 'm', 'escape'].includes(key)) return;
     if ((waterEscape || respawning) && key !== 'escape') return;
@@ -514,14 +606,16 @@ export function createGame(onQuit) {
   function capture() { if (running) { saveScreenshot(renderer, scene, camera, driving ? driving.mesh.position : person.position); } }
   $('#shot-button').onclick = capture;
   function attack() {
-    if (!running || paused || mapOpen || respawning || waterEscape || driving || swimming || punchTime > 0) return;
+    if (!running || paused || mapOpen || developerPhoneOpen || respawning || waterEscape || driving || swimming || punchTime > 0) return;
     sound.unlock();
     const type = inventory.equipped;
     if (type && inventory.owned[type]) {
       if ((inventory.ammo[type] || 0) <= 0) return;
       inventory.ammo[type]--; punchTime = WEAPONS[type].cooldown; sound.effect('shot'); saveInventory();
       const origin = new THREE.Vector3(person.position.x, person.position.y + 1.25, person.position.z), direction = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
-      const shot = shootRay(origin, direction, [...pedestrians, ...officers.officers], { query: (x, z, r) => [...obstacles.query(x, z, r), ...allCars.filter(c => !c.submerged).map(carCollider)] }); effects.tracer(origin, shot.point);
+      const targets=[...pedestrians,...officers.officers],shotSolids={query:(x,z,r)=>[...obstacles.query(x,z,r),...allCars.filter(c=>!c.submerged).map(carCollider)]};
+      if(aiming){const view=camera.getWorldDirection(new THREE.Vector3()),aim=shootRay(camera.position,view,targets,shotSolids);direction.subVectors(aim.point,origin).normalize();}
+      const shot = shootRay(origin,direction,targets,shotSolids); effects.tracer(origin,shot.point);
       if (shot.hit) { shot.hit.health -= WEAPONS[type].damage; if (shot.hit.health <= 0) shot.hit.down = 60; crime('Person beschossen', 2); }
       return;
     }
@@ -536,7 +630,7 @@ export function createGame(onQuit) {
   $('#touch-aim').onclick = () => { aiming = !aiming; };
   $('#weapon-switch').onclick = () => { const owned = Object.keys(WEAPONS).filter(type => inventory.owned[type]); if (owned.length) { inventory.equipped = owned[(owned.indexOf(inventory.equipped) + 1) % owned.length]; saveInventory(); } };
   renderer.domElement.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || !running || paused || mapOpen || waterEscape || respawning) return;
+    if (e.button !== 0 || !running || paused || mapOpen || developerPhoneOpen || waterEscape || respawning) return;
     e.preventDefault(); sound.unlock(); if (driving) mouseForward = true; else attack(); renderer.domElement.setPointerCapture(e.pointerId);
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) renderer.domElement.addEventListener(event, () => { mouseForward = false; });
@@ -556,7 +650,7 @@ export function createGame(onQuit) {
   });
   function drawMap(pos, map = $('#minimap').getContext('2d'), large = false) {
     map.setTransform(map.canvas.width / 180, 0, 0, map.canvas.height / 180, 0, 0);
-    const scale = 180 / ((large ? LIMIT + 8 : 105) * 2), cx = v => 90 + (v - (large ? 0 : pos.x)) * scale, cz = v => 90 + (v - (large ? 0 : pos.z)) * scale;
+    const scale = 180 / ((large ? (LIMIT+8)/mapZoom : 105) * 2), cx = v => 90 + (v - (large ? mapCentre.x : pos.x)) * scale, cz = v => 90 + (v - (large ? mapCentre.z : pos.z)) * scale;
     map.fillStyle = '#294956'; map.fillRect(0, 0, 180, 180);
     map.fillStyle = '#25343a'; map.fillRect(cx(-SHORE), cz(-SHORE), SHORE * 2 * scale, SHORE * 2 * scale);
     map.strokeStyle = '#63757d'; map.lineWidth = 11 * scale;
@@ -567,17 +661,19 @@ export function createGame(onQuit) {
     map.lineWidth = 7 * scale; map.strokeStyle = '#9b9e8d'; map.beginPath();
     COAST_POINTS.forEach(([x,z], i) => { if (!i) map.moveTo(cx(x * SHORE / 313), cz(z * SHORE / 313)); else map.lineTo(cx(x * SHORE / 313), cz(z * SHORE / 313)); }); map.closePath(); map.stroke();
     map.fillStyle = '#52745b'; for (const [x,z] of [[-72,-24],[-216,-72],[168,168],[-120,216]]) map.fillRect(cx(x - 15), cz(z - 15), 30 * scale, 30 * scale);
+    if(large){map.fillStyle='#445059';for(const b of buildings)map.fillRect(cx(b.x-b.w/2),cz(b.z-b.d/2),b.w*scale,b.d*scale);}
     map.fillStyle = '#b6c1c5'; cars.forEach(c => map.fillRect(cx(c.mesh.position.x) - .8, cz(c.mesh.position.z) - .8, 1.6, 1.6));
     map.fillStyle = '#e4ad55'; RAMPS.forEach(r => map.fillRect(cx(r.x) - 1.8, cz(r.z) - 1.8, 3.6, 3.6));
     let poi = 0;
     for (const [name, point, color] of [['Polizei',POLICE_DESK,'#7ebeff'],['Krankenhaus',HOSPITAL,'#ffb0bd'],['Waffen',GUN_SHOP,'#e1ba7a'],['Autohaus',CAR_SHOP,'#b3d5ab'],['Werkstatt',{x:0,z:-48},'#6bd7e8']]) {
       const x = cx(point.x), z = cz(point.z); map.fillStyle = color; map.beginPath(); map.arc(x,z,large ? 1.3 : 2.5,0,Math.PI*2); map.fill();
-      if (large) { map.font = '2.4px sans-serif'; map.textAlign = 'center'; map.fillStyle = '#10212b'; map.fillText(String(++poi), x, z + .8); }
+      if (large) { map.font = '3.2px sans-serif'; map.textAlign = 'center'; map.fillStyle = '#10212b'; map.fillText(String(++poi), x, z + .8); }
     }
     map.fillStyle = law.heat ? '#ff667b' : '#79a6f6'; police.forEach(c => { map.beginPath(); map.arc(cx(c.mesh.position.x),cz(c.mesh.position.z),large ? 1 : 2,0,Math.PI*2); map.fill(); });
     const goal = quest.stage === 'idle' ? MISSIONS[mission] : questGoal(quest);
     map.fillStyle = '#d9ff70'; map.beginPath(); map.arc(Math.max(5,Math.min(175,cx(goal.x))),Math.max(5,Math.min(175,cz(goal.z))),large ? 2 : 3,0,Math.PI*2); map.fill();
-    if (large) { map.font = '3.4px sans-serif'; map.textAlign = 'center'; map.fillStyle = '#dbe6dd'; map.strokeStyle = '#15232c'; map.lineWidth = 1.5; for (const d of DISTRICTS) { map.strokeText(d.name.toUpperCase(),cx(d.x),cz(d.z)); map.fillText(d.name.toUpperCase(),cx(d.x),cz(d.z)); } }
+    if (large) { map.font = '4.2px sans-serif'; map.textAlign = 'center'; map.fillStyle = '#dbe6dd'; map.strokeStyle = '#15232c'; map.lineWidth = 1.5; for (const d of DISTRICTS) { map.strokeText(d.name.toUpperCase(),cx(d.x),cz(d.z)); map.fillText(d.name.toUpperCase(),cx(d.x),cz(d.z)); } }
+    navigation.draw(map,cx,cz,large);
     map.save(); map.translate(cx(pos.x),cz(pos.z)); map.rotate(-yaw); map.fillStyle = '#fff'; map.beginPath(); map.moveTo(0,4); map.lineTo(-2.8,-3); map.lineTo(2.8,-3); map.closePath(); map.fill(); map.restore();
   }
   let lastHud = 0;
@@ -585,7 +681,7 @@ export function createGame(onQuit) {
     if (!running) return;
     frame = requestAnimationFrame(animate);
     const dt = Math.min((now - last) / 1000, .08); last = now;
-    if (paused || mapOpen || shopOpen) return;
+    if (paused || mapOpen || shopOpen || developerPhoneOpen) { if(developerPhoneOpen)renderer.render(scene,camera); return; }
     if (respawning) {
       respawnTimer += dt;
       if (respawnTimer > 2) finishRespawn();
@@ -608,10 +704,12 @@ export function createGame(onQuit) {
       }
       renderer.render(scene, camera); return;
     }
-    simTime += dt;
+    simTime += dt; dispatchTimer = Math.max(0,dispatchTimer-dt);
+    const pursuitHeat = dispatchTimer > 0 ? 0 : law.heat;
     recoveryCooldown = Math.max(0, recoveryCooldown - dt);
     quest.cooldown = Math.max(0, quest.cooldown - dt);
     props.update(dt); effects.update(dt); traffic.updateSignals(simTime); punchTime = Math.max(0, punchTime - dt);
+    const roadPeople=[...pedestrians,...officers.officers].filter(p=>p.down<=0&&p.mesh.visible).map(p=>p.mesh.position);
     for (const car of allCars) {
       car.hitCooldown = Math.max(0, car.hitCooldown - dt);
       if (car.submerged) car.mesh.position.y = Math.max(-3.2, car.mesh.position.y - dt * .7);
@@ -622,6 +720,7 @@ export function createGame(onQuit) {
       });
       car.body.scale.z = 4.6 * (.83 + .17 * car.health / 100);
       car.cabin.scale.y = .72 * (.9 + .1 * car.health / 100);
+      updateVehicleAttachments(car);
       if (car.highDetail) car.highDetail.scale.z = car.detailBaseScale.z * (.9 + .1 * car.health / 100);
       if (car.health <= 0 && !car.submerged && !car.exploded) {
         car.wreckTimer = (car.wreckTimer || 0) + dt;
@@ -629,20 +728,21 @@ export function createGame(onQuit) {
           car.exploded = true; effects.explode(car.mesh.position); sound.effect('explosion'); car.body.material.color.set('#20272a');
           car.highDetail?.traverse(o => { if (o.isMesh && o.material?.color) o.material.color.multiplyScalar(.2); });
           const player = driving ? driving.mesh.position : person.position;
-          const distance = player.distanceTo(car.mesh.position); if (distance < 12) hurt(vitals, 160 * (1 - distance / 12));
-          for (const other of allCars) if (other !== car) { const d = other.mesh.position.distanceTo(car.mesh.position); if (d < 12) damageVehicle(other, 30 * (1 - d / 12)); }
-          for (const npc of [...pedestrians, ...officers.officers]) if (npc.mesh.visible && npc.mesh.position.distanceTo(car.mesh.position) < 9) { npc.health = 0; npc.down = 60; }
+          applyBlast(car,car.mesh.position,allCars,[...pedestrians,...officers.officers],player,hurtPlayer,(other,amount)=>dentVehicle(other,4+amount/2.8));
+          if(player.distanceTo(car.mesh.position)<30)cameraShake=Math.max(cameraShake,.12);
         }
       }
-      if (car.traffic && car !== driving) traffic.updateCar(car, dt, simTime, driving ? driving.mesh.position : person.position, allCars, obstacles);
+      if (car.traffic && car !== driving) traffic.updateCar(car, dt, simTime, driving ? driving.mesh.position : person.position, allCars, obstacles, roadPeople);
       for (const wheel of car.wheels) {
         wheel.axle.rotation.y = wheel.front ? car.steer || 0 : 0; wheel.wheel.rotation.x += car.speed * dt / .42; wheel.rim.rotation.x += car.speed * dt / .42;
       }
     }
     const throttle = stick.active ? -stick.y : Number(keys.has('w') || mouseForward) - Number(keys.has('s'));
     const turn = stick.active ? -stick.x : Number(keys.has('a')) - Number(keys.has('d'));
-    if (stick.started) { stickHeading = cameraHeading; stick.started = false; }
+    if (stick.started) { stickHeading = cameraHeading + orbit.state.yaw; stick.started = false; }
+    if(!driving&&!developer.flying&&aiming&&inventory.equipped){yaw+=orbit.state.yaw;cameraHeading=yaw;orbit.state.yaw=0;}
     const target = driving ? driving.mesh.position : person.position;
+    const startX=target.x,startY=target.y,startZ=target.z;
     if (driving) {
       const previousSpeed = driving.speed;
       driveVehicle(driving, throttle, turn, keys.has(' '), dt, keys.has('shift'));
@@ -661,9 +761,9 @@ export function createGame(onQuit) {
       if (!driving.airborne && !driving.overturned) driving.pivot.rotation.x += driving.suspensionPitch;
       if (landing > 0) {
         const result = driving.landingThisStep;
-        if (!result.wheels) { hurt(vitals, Math.max(0, result.damage * .25)); sound.effect('crash'); toast('Harte Landung. R: Auto aufrichten.'); }
-        else {
-          const reward = result.distance > 18 ? 100 + (result.flips + result.rolls) * 150 : 0;
+        if (!result.wheels) { hurtPlayer(Math.max(0, result.damage * .25)); sound.effect('crash'); toast('Harte Landung. R: Auto aufrichten.'); }
+        else if (!result.rebound) {
+          const reward = stuntReward(result);
           if (reward) { money += reward; saveProgress(); updateMission(); }
           toast(`Saubere Reifenlandung · kein Schaden${reward ? ` · + $${reward}` : ''}`);
         }
@@ -672,6 +772,15 @@ export function createGame(onQuit) {
         beginWaterEscape(driving); renderer.render(scene, camera); return;
       }
       // No automatic wanted level for speeding or metal-only crashes.
+    } else if (developer.flying) {
+      const heading=cameraHeading+orbit.state.yaw,strafe=stick.active?stick.x:Number(keys.has('d'))-Number(keys.has('a'));
+      const norm=Math.max(1,Math.hypot(throttle,strafe)),speed=developer.speed*dt/norm;
+      target.x+=(Math.sin(heading)*throttle-Math.cos(heading)*strafe)*speed;
+      target.z+=(Math.cos(heading)*throttle+Math.sin(heading)*strafe)*speed;
+      target.y=THREE.MathUtils.clamp(target.y+(Number(keys.has(' '))-Number(keys.has('c')))*developer.speed*dt,-20,180);
+      person.rotation.set(0,heading,0);swimming=false;walker.elevation=Math.max(0,target.y-.18);walker.airborne=true;
+      measuredPlayerSpeed=Math.hypot(target.x-startX,target.y-startY,target.z-startZ)/Math.max(dt,.001);
+      animateCharacter(person,{time:simTime,airborne:true});
     } else {
       let amount = throttle;
       if (stick.active && Math.hypot(stick.x, stick.y) > .08) { yaw = stickHeading + Math.atan2(-stick.x, -stick.y); amount = Math.min(1, Math.hypot(stick.x, stick.y)); }
@@ -680,15 +789,16 @@ export function createGame(onQuit) {
       const moveSpeed = swimming ? 3.8 : stick.active || sprint || keys.has('shift') ? 6.5 : 3.8;
       const dx = Math.sin(yaw) * amount * moveSpeed * dt, dz = Math.cos(yaw) * amount * moveSpeed * dt;
       if (swimming) { slide(target, dx, dz, .32, obstacles); Object.assign(walker, { elevation: 0, vy: 0, airborne: false }); }
-      else { const moved = moveWalker(walker, dx, dz, dt, obstacles, allCars); if (moved.impact > 8) hurt(vitals, (moved.impact - 8) * 3); }
+      else { const moved = moveWalker(walker, dx, dz, dt, obstacles, allCars); if (moved.impact > 8) hurtPlayer((moved.impact - 8) * 3); }
       const wasSwimming = swimming; swimming = inWater(target.x, target.z);
       if (wasSwimming && !swimming) { toast('Wieder an Land!'); walker.elevation = 0; }
       person.rotation.x = swimming ? Math.PI / 2 : 0;
       if (swimming) target.y = -.7 + Math.sin(simTime * 4) * .1;
-      walkTime += dt * (Math.abs(amount) > .1 ? moveSpeed / 3.8 : 1);
-      animateCharacter(person, { time: walkTime, moving: Math.abs(amount) > .1, swimming, airborne: walker.airborne, aiming: !!inventory.equipped });
+      measuredPlayerSpeed=Math.hypot(target.x-startX,target.z-startZ)/Math.max(dt,.001);
+      walkTime += dt * (measuredPlayerSpeed > .1 ? measuredPlayerSpeed / 3.8 : 1);
+      animateCharacter(person, { time: walkTime, moving: measuredPlayerSpeed > .1, swimming, airborne: walker.airborne, aiming: !!inventory.equipped });
       if (punchTime > 0) { person.children[4].rotation.x = -1.6; person.children[4].children[1].rotation.x = -.3; }
-      stepSound -= dt; if (Math.abs(amount) > .1 && !walker.airborne && stepSound <= 0) { sound.effect(swimming ? 'water' : 'step'); stepSound = swimming ? .55 : .32; }
+      stepSound -= dt; if (measuredPlayerSpeed > .1 && !walker.airborne && stepSound <= 0) { sound.effect(swimming ? 'water' : 'step'); stepSound = swimming ? .55 : .32; }
     }
     for (const npc of pedestrians) {
       if (npc.down > 0) {
@@ -714,7 +824,7 @@ export function createGame(onQuit) {
     for (const cop of police) {
       const p = cop.mesh.position;
       const goal = { x: nearestRoad(target.x), z: nearestRoad(target.z) };
-      if (cop.local && (!law.heat || cop.node.x !== goal.x || cop.node.z !== goal.z)) {
+      if (cop.local && (!pursuitHeat || cop.node.x !== goal.x || cop.node.z !== goal.z)) {
         cop.local = false; cop.waypoint = { ...cop.node };
       }
       const shorelineTarget = { x: THREE.MathUtils.clamp(target.x, -SHORE + 7, SHORE - 7), z: THREE.MathUtils.clamp(target.z, -SHORE + 7, SHORE - 7) };
@@ -722,43 +832,51 @@ export function createGame(onQuit) {
       let dx = waypoint.x - p.x, dz = waypoint.z - p.z, distance = Math.hypot(dx, dz);
       if (!cop.local && distance < .3) {
         cop.node = { ...cop.waypoint };
-        cop.waypoint = nextPoliceNode(cop.node, law.heat ? target : null, cop.patrolIndex++);
-        cop.local = !!law.heat && cop.waypoint.x === cop.node.x && cop.waypoint.z === cop.node.z;
+        cop.waypoint = nextPoliceNode(cop.node, pursuitHeat ? target : null, cop.patrolIndex++);
+        cop.local = !!pursuitHeat && cop.waypoint.x === cop.node.x && cop.waypoint.z === cop.node.z;
         waypoint = cop.local ? shorelineTarget : cop.waypoint;
         dx = waypoint.x - p.x; dz = waypoint.z - p.z; distance = Math.hypot(dx, dz);
       }
-      const step = Math.min(distance, (law.heat ? 16 + law.heat * 2 : 8) * dt);
+      const step = Math.min(distance, (pursuitHeat ? 14 + pursuitHeat * 2 : 8) * dt);
       if (distance > .2 && !cop.officer.out && cop.health > 0) {
         const crowded = allCars.some(other => other !== cop && other.mesh.position.distanceTo(p) < 5.2);
         if (!crowded) { cop.yaw = Math.atan2(dx, dz); cop.mesh.rotation.y = cop.yaw; cop.speed = step / Math.max(dt, .001); moveVehicle(cop, dx / distance * step, dz / distance * step, obstacles, allCars); }
       }
       nearestPolice = Math.min(nearestPolice, Math.hypot(p.x - target.x, p.z - target.z));
-      cop.red.visible = !!law.heat && Math.sin(simTime * 16) > 0;
-      cop.blue.visible = !!law.heat && !cop.red.visible;
+      cop.red.visible = !!pursuitHeat && Math.sin(simTime * 16) > 0;
+      cop.blue.visible = !!pursuitHeat && !cop.red.visible;
     }
-    const nearestOfficer = officers.update(dt, target, law.heat, driving, obstacles, allCars, simTime);
+    const nearestOfficer = officers.update(dt, target, pursuitHeat, driving, obstacles, allCars, simTime);
     nearestPolice = Math.min(nearestPolice, nearestOfficer);
-    sound.update(driving ? driving.speed : null, law.heat, nearestPolice, simTime, true);
+    sound.update(driving ? driving.speed : null, pursuitHeat, nearestPolice, simTime, true);
     updateVitals(vitals, dt, swimming);
+    if(developer.god){vitals.health=100;vitals.oxygen=100;}
     if (vitals.health <= 0) { beginRespawn('hospital'); renderer.render(scene, camera); return; }
     const hadHeat = law.heat;
-    if (updateLaw(law, dt, nearestPolice, driving?.speed || 0, (!!driving?.airborne || swimming), nearestOfficer, driving ? 2.9 : 1.7) === 'busted') {
+    if (updateLaw(law, dt, nearestPolice, driving?.speed || 0, (!!driving?.airborne || swimming || developer.flying || developer.god), dispatchTimer > 0 ? Infinity : nearestOfficer, driving ? 2.9 : 1.7) === 'busted') {
       beginRespawn('police'); renderer.render(scene, camera); return;
     } else if (hadHeat && !law.heat) toast('✓ Entkommen! Die Fahndung wurde aufgehoben.');
     const speedFraction = Math.min(1, Math.abs(driving?.speed || 0) / 36);
     const turnDelta = Math.atan2(Math.sin(yaw - cameraHeading), Math.cos(yaw - cameraHeading));
     cameraHeading += turnDelta * (1 - Math.exp(-6 * dt));
-    const followDistance = driving ? 8.5 + speedFraction * 1.8 : aiming && inventory.equipped ? 2.8 : 5;
-    cameraAnchor.set(target.x, target.y + 1.35, target.z);
-    desired.set(target.x - Math.sin(cameraHeading) * followDistance, target.y + (driving ? 3.8 + speedFraction * .4 : aiming && inventory.equipped ? 1.7 : 3.1), target.z - Math.cos(cameraHeading) * followDistance);
-    clipCamera(cameraAnchor, desired, buildings);
-    camera.position.lerp(desired, 1 - Math.exp(-6 * dt));
-    clipCamera(cameraAnchor, camera.position, buildings);
+    const followDistance = Math.max(2.2,(driving ? 8.5+speedFraction*1.8 : aiming&&inventory.equipped ? 2.8 : 5)+orbit.state.zoom);
+    const viewYaw=cameraHeading+orbit.state.yaw,pitch=orbit.state.pitch;
+    cameraAnchor.set(target.x,target.y+1.35,target.z);
+    desired.set(target.x-Math.sin(viewYaw)*Math.cos(pitch)*followDistance,cameraAnchor.y+Math.sin(pitch)*followDistance,target.z-Math.cos(viewYaw)*Math.cos(pitch)*followDistance);
+    const cameraSolids={query(x,z,r){return [...obstacles.query(x,z,r),...allCars.filter(c=>c!==driving&&!c.submerged&&Math.abs(c.mesh.position.x-x)<r+4&&Math.abs(c.mesh.position.z-z)<r+4).map(carCollider)];}};
+    if(!developer.flying)clipCamera(cameraAnchor,desired,cameraSolids);
+    camera.position.lerp(desired,1-Math.exp(-10*dt));
+    if(!developer.flying)clipCamera(cameraAnchor,camera.position,cameraSolids);
     if (settings.motion && !matchMedia('(prefers-reduced-motion:reduce)').matches) camera.position.y += Math.sin(now * .07) * cameraShake;
     cameraShake *= Math.exp(-10 * dt);
     const fov = 58 + (settings.motion ? speedFraction * 6 : 0);
     if (Math.abs(camera.fov - fov) > .01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-3 * dt)); camera.updateProjectionMatrix(); }
-    look.set(target.x + Math.sin(yaw) * (driving ? 3 : aiming ? 20 : 1.2), 1.35 + target.y, target.z + Math.cos(yaw) * (driving ? 3 : aiming ? 20 : 1.2)); camera.lookAt(look);
+    const firstPerson=camera.position.distanceTo(cameraAnchor)<.65;
+    person.visible=!driving&&(!firstPerson||developer.flying);
+    const lead=firstPerson?2:Math.abs(orbit.state.yaw)>.05||developer.flying?0:driving?2:aiming?20:.6;
+    const lookYaw=firstPerson?viewYaw:yaw;
+    look.set(target.x+Math.sin(lookYaw)*lead,cameraAnchor.y-((aiming&&inventory.equipped)||firstPerson?Math.tan(pitch-.35)*lead:0),target.z+Math.cos(lookYaw)*lead);camera.lookAt(look);
+    navigation.update(dt,viewYaw);
     visuals.updateLighting(target);
     playerWeapon.visible = !!inventory.equipped && !driving && !swimming;
     for (const type of Object.keys(gunModels)) gunModels[type].visible = type === inventory.equipped;
@@ -796,12 +914,12 @@ export function createGame(onQuit) {
       const nearHospital = Math.hypot(target.x - HOSPITAL.x, target.z - HOSPITAL.z) < 7;
       $('#interaction-hint').hidden = !nearInteraction && !nearHospital;
       $('#interaction-hint').textContent = nearHospital ? 'I / Interagieren · Krankenhaus · Gesundheit auffüllen' : quest.stage === 'idle' ? 'I / Interagieren · Polizeiauftrag annehmen · $600' : quest.stage === 'pickup' ? 'I / Interagieren · Fundtasche abholen' : 'I / Interagieren · Auftrag abgeben · + $600';
-      $('#mode').textContent = driving ? driving.health <= 0 ? 'TOTALSCHADEN' : driving.overturned ? 'UMGEKIPPT' : driving.airborne ? 'SPRUNG!' : driving.drifting ? 'DRIFT' : 'AM STEUER' : swimming ? 'SCHWIMMEN' : walker.airborne ? 'SPRINGEN' : 'ZU FUSS';
+      $('#mode').textContent = developer.flying ? 'DEVELOPER · FLUG' : driving ? driving.health <= 0 ? 'TOTALSCHADEN' : driving.overturned ? 'UMGEKIPPT' : driving.airborne ? 'SPRUNG!' : driving.drifting ? 'DRIFT' : 'AM STEUER' : swimming ? 'SCHWIMMEN' : walker.airborne ? 'SPRINGEN' : 'ZU FUSS';
       $('#weapon-panel').hidden = !inventory.equipped;
       $('#touch-aim').hidden = !inventory.equipped || !!driving;
       $('#weapon-name').textContent = inventory.equipped ? WEAPONS[inventory.equipped].name : '';
       $('#weapon-ammo').textContent = inventory.ammo[inventory.equipped] || 0;
-      $('#car-name').textContent = driving ? driving.health <= 0 && !driving.exploded ? `Brand: ${Math.max(0, 8 - (driving.wreckTimer || 0)).toFixed(1)} s – aussteigen!` : driving.carName : '';
+      $('#car-name').textContent = driving ? driving.health <= 0 && !driving.exploded ? `Brand: ${Math.max(0, 8 - (driving.wreckTimer || 0)).toFixed(1)} s – aussteigen!` : `${driving.playerOwned?'Dein ':''}${driving.carName}` : '';
       $('#stunt-panel').hidden = !driving?.airborne;
       $('#stunt-rotation').textContent = driving ? `${Math.floor((driving.airPitchTravel || 0) / (Math.PI * 2))} SALTOS · ${Math.floor((driving.airRollTravel || 0) / (Math.PI * 2))} ROLLEN` : '';
       $('#stunt-height').textContent = `${(driving?.elevation || 0).toFixed(1)} m`;
@@ -812,32 +930,33 @@ export function createGame(onQuit) {
       $('#oxygen-line').hidden = !swimming;
       $('#player-oxygen').textContent = `${Math.ceil(vitals.oxygen)} %`;
       $('#wanted-stars').textContent = '★'.repeat(law.heat) + '☆'.repeat(3 - law.heat);
-      $('#wanted-text').textContent = law.capture > .2 ? `FESTNAHME ${Math.min(100, Math.round(law.capture / ARREST_SECONDS * 100))} % — WEG HIER!` : law.heat ? nearestPolice > ESCAPE_DISTANCE ? 'VERSTECKT BLEIBEN …' : 'POLIZEI VERFOLGT DICH' : 'KEINE FAHNDUNG';
+      $('#wanted-text').textContent = law.capture > .2 ? `FESTNAHME ${Math.min(100, Math.round(law.capture / ARREST_SECONDS * 100))} % — WEG HIER!` : law.heat ? dispatchTimer>0 ? 'STREIFE WIRD INFORMIERT …' : nearestPolice > ESCAPE_DISTANCE ? 'VERSTECKT BLEIBEN …' : 'POLIZEI VERFOLGT DICH' : 'KEINE FAHNDUNG';
       $('#wanted').classList.toggle('pursuit', law.heat > 0);
       $('#car-condition').hidden = !driving;
       $('#car-health').textContent = driving ? `${Math.ceil(driving.health)} %` : '';
       $('#car-health-bar').style.width = `${driving?.health || 0}%`;
       $('#car-condition').classList.toggle('critical', !!driving && driving.health < 35);
-      $('#speed').innerHTML = `${Math.round(Math.abs(driving ? driving.speed * 3.6 : throttle * (swimming ? 3.8 : 6) * 3.6))} <small>KM/H</small>`;
+      $('#speed').innerHTML = `${Math.round(Math.abs(driving ? driving.speed * 3.6 : measuredPlayerSpeed * 3.6))} <small>KM/H</small>`;
       drawMap(target); lastHud = now;
     }
     renderer.render(scene, camera);
   }
+  window.addEventListener('pagehide', event => { if(!event.persisted){running=false;cancelAnimationFrame(frame);sound.stop();renderer.dispose();renderer.forceContextLoss();} });
   return {
     start() {
       if (running) return;
       running = true; settings = loadSettings(); visuals.applySettings(); visuals.loadPhotographs(); sound.setVolume(settings.volume ?? .45); sound.unlock();
       $('#game').classList.toggle('minimal-hud', !settings.help);
       if (!detailedRequested && settings.quality !== 'low') { detailedRequested = true; upgradeDetailedCars(settings.quality === 'balanced' ? cars.slice(0, 1) : cars, renderer.domElement); }
-      pause(false); last = performance.now();
+      pause(false); setupDeveloper(); developerPhone?.show(); last = performance.now();
       const p = driving ? driving.mesh.position : person.position;
       cameraHeading = yaw;
       camera.position.set(p.x - Math.sin(yaw) * 6, p.y + 3.8, p.z - Math.cos(yaw) * 6);
       visuals.updateLighting(p);
-      toast('Willkommen in City Theft! I: Polizeiauftrag · M: Stadtkarte · E: Auto', 6);
+      toast('Dein kostenloses Startauto steht links am Bordstein. E: einsteigen · Maus rechts: Kamera · M: Navi', 7);
       if (waterEscape) { $('#water-overlay').hidden = false; $('#glass-input').focus(); }
       frame = requestAnimationFrame(animate);
     },
-    stop() { running = false; sound.stop(); joystick.reset(); keys.clear(); mouseForward = false; cancelAnimationFrame(frame); $('#toast').classList.remove('visible'); },
+    stop() { running = false; developerPhone?.hide(); orbit.stop(); sound.stop(); joystick.reset(); keys.clear(); mouseForward = false; cancelAnimationFrame(frame); $('#toast').classList.remove('visible'); },
   };
 }

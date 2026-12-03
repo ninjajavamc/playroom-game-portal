@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import { moveWalker, clearSight, footPath } from './collision.js?v=realism-3';
-import { animateCharacter } from './character.js?v=realism-3';
+import { moveWalker, clearSight, footPath } from './collision.js?v=bugfix-5';
+import { animateCharacter } from './character.js?v=bugfix-5';
 import { gunModel } from './weapons.js?v=realism-3';
 export function createOfficers(scene, police, template, material, effects, damagePlayer, damageCar, onShot = () => {}) {
   const officers = police.map((car, index) => {

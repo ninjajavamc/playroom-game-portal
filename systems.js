@@ -2,6 +2,7 @@ import { ROADS } from './world.js?v=realism-3';
 
 export const ESCAPE_DISTANCE = 40;
 export const ARREST_SECONDS = 6;
+export const CAR_GROUND_Y = .1;
 export const RAMPS = [
   { x: 0, z: 210, yaw: 0, width: 11, length: 12, height: 3.2 },
   { x: 48, z: -260, yaw: Math.PI, width: 5.5, length: 12, height: 3.2 },
@@ -81,7 +82,7 @@ export function nextPoliceNode(node, target, patrolIndex = 0) {
   });
 }
 export function resetAir(car) {
-  Object.assign(car, { airborne: false, elevation: 0, verticalSpeed: 0, pitch: 0, airRoll: 0, pitchVelocity: 0, rollVelocity: 0, overturned: false, lastRamp: null, landingThisStep: null, suspensionPitch: 0, wasBlocked: false });
+  Object.assign(car, { airborne: false, elevation: 0, verticalSpeed: 0, pitch: 0, airRoll: 0, pitchVelocity: 0, rollVelocity: 0, overturned: false, lastRamp: null, landingThisStep: null, suspensionPitch: 0, wasBlocked: false, rebounding: false });
   if (car.pivot) car.pivot.rotation.set(0, 0, 0);
 }
 export function updateJump(car, dt, input = {}) {
@@ -107,8 +108,8 @@ export function updateJump(car, dt, input = {}) {
     } else { car.elevation = support; car.pitch = 0; car.airRoll = 0; }
   }
   if (car.airborne) {
-    car.pitchVelocity = ((car.pitchVelocity || 0) - (input.pitch || 0) * 1.4 * dt) * Math.exp(-.025 * dt);
-    car.rollVelocity = ((car.rollVelocity || 0) + (input.roll || 0) * 2.8 * dt) * Math.exp(-.025 * dt);
+    car.pitchVelocity = ((car.pitchVelocity || 0) - (car.rebounding ? 0 : input.pitch || 0) * 1.4 * dt) * Math.exp(-.025 * dt);
+    car.rollVelocity = ((car.rollVelocity || 0) + (car.rebounding ? 0 : input.roll || 0) * 2.8 * dt) * Math.exp(-.025 * dt);
     car.pitch += car.pitchVelocity * dt; car.airRoll += car.rollVelocity * dt;
     car.airPitchTravel = (car.airPitchTravel || 0) + Math.abs(car.pitchVelocity * dt);
     car.airRollTravel = (car.airRollTravel || 0) + Math.abs(car.rollVelocity * dt);
@@ -121,7 +122,8 @@ export function updateJump(car, dt, input = {}) {
       const force = Math.max(12, landingImpact * 1.7);
       car.health ??= 100;
       const damage = wheels ? 0 : damageVehicle(car, force);
-      car.landingThisStep = { wheels, impact: landingImpact, damage, flips: Math.floor((car.airPitchTravel + .25) / (Math.PI * 2)), rolls: Math.floor((car.airRollTravel + .25) / (Math.PI * 2)), distance: Math.hypot(car.mesh.position.x - (car.launchX || 0), car.mesh.position.z - (car.launchZ || 0)) };
+      const rebound = !!car.rebounding;
+      car.landingThisStep = { wheels, rebound, impact: landingImpact, damage, flips: Math.floor((car.airPitchTravel + .25) / (Math.PI * 2)), rolls: Math.floor((car.airRollTravel + .25) / (Math.PI * 2)), distance: Math.hypot(car.mesh.position.x - (car.launchX || 0), car.mesh.position.z - (car.launchZ || 0)) };
       car.overturned = !wheels && up < .25;
       car.elevation = floor; car.verticalSpeed = 0; car.airborne = false;
       if (car.overturned) {
@@ -129,10 +131,19 @@ export function updateJump(car, dt, input = {}) {
         car.speed *= .1;
       } else { car.pitch = 0; car.airRoll = 0; }
       car.pitchVelocity = 0; car.rollVelocity = 0;
+      car.rebounding = false;
+      if (wheels && !rebound && landingImpact > 4.5) {
+        car.rebounding = true; car.airborne = true; car.elevation = floor + .012;
+        car.verticalSpeed = Math.min(3.2, landingImpact * .2);
+        car.flightX = (car.flightX ?? Math.sin(car.yaw) * car.speed) * .96;
+        car.flightZ = (car.flightZ ?? Math.cos(car.yaw) * car.speed) * .96;
+        car.speed *= .96; car.airPitchTravel = 0; car.airRollTravel = 0;
+      }
     }
   }
   car.lastRamp = surface?.ramp || null;
-  car.mesh.position.y = .18 + car.elevation;
+  const scaleY = car.mesh.scale?.y || 1;
+  car.mesh.position.y = car.overturned ? .13 + car.elevation - (1.7 - (car.visualTop || 1.58)) * scaleY : CAR_GROUND_Y + car.elevation;
   const visual = car.pivot || car.mesh;
   visual.rotation.x = car.pitch;
   visual.rotation.z = car.airborne || car.overturned ? car.airRoll : (car.roll || 0);

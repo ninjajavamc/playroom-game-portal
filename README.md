@@ -1,10 +1,18 @@
-# City Theft — Alpha 0.4
+# City Theft — Alpha 0.5
 
 Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=photo-4
+**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=bugfix-5
 
 ## In diesem Versionsstand
+
+**Neu in 0.5:** Maus-Orbitkamera (rechte Taste, Mausrad; rechts wischen auf Tablets), Höhen-/Fenster-/OBB-Kamerakollisionen, Fußabdruck-basierter Stufenausgleich und Landen auf festen Oberseiten. Nachgestellte Bürgersteig-, Eingangsstufen- und Bankfehler sind korrigiert; Kopfkollisionen und Schuhsohlen werden berücksichtigt. Die km/h-Anzeige misst die tatsächliche Bewegung und zeigt Rennen schneller als Gehen. Rampenseiten lassen keine niedrige Seiteneinfahrt mehr zu.
+
+Mehr geparkte Fahrzeuge, 20 normale Verkehrsfahrzeuge, weniger Ampeln ohne Küsten-Ampelwald. Das kostenlose Startauto gehört dem Spieler. Bei Fahrer-Herauswerfen gibt es fünf Sekunden Dispatch-Verzögerung; schwere Angriffe alarmieren die Polizei sofort. Verfolgungsfahrzeuge fahren etwas langsamer. Fallback-Lampen und Stoßfänger folgen der eingedrückten Karosserie. Harte Reifenlandungen erzeugen einen kurzen Abpraller ohne Zusatzschaden oder doppeltes Stuntgeld. Explosionen zeigen Feuer, Rauch, Lichtblitz und Druckring; Nachbarautos erhalten einmaligen Abstandsschaden, auch am Rand des Radius.
+
+Die große Karte zeigt Gebäudegrundrisse, Zoom und anklickbare violette Ziele. Blaue Straßenroute, Richtungspfeil und Restweg führen zum Ziel. Einfache Straßengitter-Navigation, keine vollständige dynamische GPS-/Verkehrsplanung.
+
+**Nur lokale Testversion:** Entwickler-Handy per F2, Fahrzeugkatalog, Flug/No-Clip bis 100 m/s, Unverwundbarkeit, Karten-Teleport, Geld, Reparatur und Explosionstest. Siehe unten. Kein abgesicherter Online-Owner-Login.
 
 **Neu in 0.4:** Fotografierte CC0-Materialien von Poly Haven ersetzen weitere prozedurale Platzhalter: Ziegel, Beton, Asphalt, Gehwege, Gras und Dächer. Farb-, Normal- und Rauheitskarten werden in metrischer Größe verwendet. Ein fotografierter HDR-Himmel liefert Hintergrund und Reflexionsbeleuchtung. Hoch: 1K-Texturen; Ausgewogen: auf 512 Pixel verkleinert; Niedrig: leichte Ersatzmaterialien. Die neuen Dateien laden beim ersten Start im Hintergrund. Das ist keine neue fotorealistische Gebäude- oder Figurenbibliothek – vereinfachte Geometrien bleiben teilweise erhalten.
 
@@ -16,19 +24,19 @@ Quellen, Künstler, Lizenz und Prüfsummen: `assets/polyhaven/manifest.json`, `a
 - 818 × 818 Meter große Stadtinsel mit 256 Straßenblöcken, vier Parks, größeren Polizei-/Krankenhaus-/Feuerwehrgebäuden und Uhrturm. Eine geschwungene Küstenstraße ergänzt das Straßengitter.
 - Ladenbeschriftungen an den echten Fassadenmaßen; räumliche Bänke und gemeinsam registrierte Kollisionskörper für kleine Gebäude, Stadtmöbel und Fahrzeuge.
 - Spatial-Hash-Kollisionen mit Höhenprüfung, gedrehten Fahrzeug-Hitboxen, kleinen Bewegungsschritten gegen Durchtunneln und Rückwärtslösen aus bereits überlappenden Kontakten. Rampen sind begehbare Flächen mit soliden hohen Seiten.
-- Verschiedene Fahrzeugtypen mit unterschiedlicher Höchstgeschwindigkeit/Beschleunigung. Acht geparkte und vier normale Verkehrsfahrzeuge plus drei Polizeistreifen. Weitere Autos sind kaufbar.
+- Verschiedene Fahrzeugtypen mit unterschiedlicher Höchstgeschwindigkeit/Beschleunigung. Zusätzliche Bordstein-Parkplätze über das Straßengitter verteilt, 20 normale Verkehrsfahrzeuge plus drei Polizeistreifen. Weitere Autos sind kaufbar.
 - Verkehr bremst vor Personen, anderen Fahrzeugen und roten/gelben Ampeln. Einsteigen nur bei ausreichend geringem Tempo. Beim Herauswerfen eines Fahrers wird eine Person ausgesetzt und die Polizei alarmiert.
 - Rasen und reine Blechschäden lösen keine automatische Fahndung aus. Anfahren, Schlagen oder Beschießen von Personen dagegen schon.
 - Zusammenhängende Aufprallkontakte verursachen keinen permanenten Dauerschaden. Der Fahrer wird nicht zusätzlich allein durch das Anfahren einer Person verletzt.
 - Dellen am Fahrzeugmodell, Rauch, Totalschaden und nach **acht Sekunden** eine einmalige Explosion mit entfernungsabhängigem Umgebungsschaden. Zeit zum Aussteigen und Weglaufen. Pannenhilfe repariert vor einer Explosion bei fehlender Fahndung.
 - Laternen können durch stärkere Aufpralle umkippen und bleiben als übersteigbares Hindernis liegen. Gebäude und die meisten Stadtmöbel bleiben statisch.
-- Rampensprünge mit Schwerkraft, linearem Flugimpuls und Winkelgeschwindigkeit. W/S und A/D ermöglichen Drehungen in der Luft. Reifenlandungen ohne Landeschaden, schlechte Dach-/Seitenlandungen mit Schäden. Stuntgeld für größere saubere Sprünge und vollständige Drehungen. Kein vollständiger Starrkörper-/Reifensimulator.
+- Rampensprünge mit Schwerkraft, linearem Flugimpuls und Winkelgeschwindigkeit. W/S und A/D ermöglichen Drehungen in der Luft. Reifenlandungen ohne Landeschaden und mit kurzem Abpraller bei höherem Aufpralltempo; schlechte Dach-/Seitenlandungen mit Schäden. Stuntgeld für größere saubere Sprünge und vollständige Drehungen. Kein vollständiger Starrkörper-/Reifensimulator.
 - Laufen, Rennen, Springen sowie geglättete Grundanimationen mit Knie-/Ellbogengelenken. Schwimmbewegungen und Rückkehr ans Ufer.
 - Polizei steigt aus, verfolgt zu Fuß und kann erst in unmittelbarer Nähe festnehmen. **Sechs Sekunden** Festnahme mit Fortschrittsanzeige am Rand. Bei höherer Fahndung schießen Beamte, wenn eine freie Sichtlinie besteht.
 - Festnahme → Polizeiwache, bis zu $150 Strafe. Gesundheit null → Krankenhaus, bis zu $100 Behandlungskosten und volle Gesundheit. Kein negativer Kontostand.
 - Polizeiaufträge wechseln zwischen Fundtasche, Medizintransport, Hafenpatrouille und Parkkontrolle, mit unterschiedlichen Zielen und Belohnungen. Fünf Kurierziele und Stuntbelohnungen. Dies sind kleine Aufgaben, keine vollständigen Story-Missionen.
 - Waffenladen und Autohaus: funktionierende Kaufdialoge gegen erspieltes Geld. Munition, Schüsse und Treffer, Gesundheitswerte, gespeichertes Inventar. Keine blutigen Effekte. Kaufdialoge sind noch keine begehbaren Laden-Innenräume.
-- Minikarte mit Nahbereichszoom, große Übersichtskarte mit nummerierten Orten, Auftragsziel und Vierteln.
+- Minikarte mit Nahbereichszoom; vergrößerbare Übersichtskarte mit Gebäudegrundrissen, nummerierten Orten, Auftragsziel, Vierteln und anklickbarer eigener Navi-Markierung.
 - Screenshots per P oder Foto-Taste: PNG der Spielwelt mit Position und Versionskennung zur Fehlerbeschreibung.
 - Synthetische Motor-, Sirenen-, Schritt-, Wasser-, Glas-, Schuss-, Aufprall- und Explosionsgeräusche. Browser kann erst nach einer Eingabe Ton freigeben. Lautstärkeoption und Stummschaltung möglich.
 - iPad-/Tablet-Joystick mit analoger Laufgeschwindigkeit sowie Aktions-, Sprung-/Brems-, Drift- und Zieltasten. Emulierte Touch-Tests; echter iPad-/Safari-Hardwaretest steht aus.
@@ -40,6 +48,7 @@ Quellen, Künstler, Lizenz und Prüfsummen: `assets/polyhaven/manifest.json`, `a
 | WASD / Pfeile | Laufen / Auto fahren / schwimmen |
 | W doppelt antippen oder Shift halten | Rennen zu Fuß |
 | Linksklick | Angreifen zu Fuß; Gas halten im Auto |
+| Rechte Maustaste ziehen / Mausrad | Kamera umsehen / Abstand ändern; auf Tablets rechts auf freier Spielfläche wischen |
 | Leertaste | Zu Fuß springen, im Auto bremsen; kein Auto-Sprungknopf |
 | Shift im Auto | Handbremse / Drift |
 | W/S und A/D in der Luft | Vorwärts-/Rückwärtsdrehung und Rollen |
@@ -48,7 +57,7 @@ Quellen, Künstler, Lizenz und Prüfsummen: `assets/polyhaven/manifest.json`, `a
 | Q | Zielen |
 | J | Angreifen / schießen |
 | 1 / 2 | Gekaufte Waffe wählen; alternativ „Waffe wechseln“ |
-| M | Große Stadtkarte mit Pause |
+| M | Große Stadtkarte mit Pause; klicken/tippen setzt Navi-Ziel, +/− zoomt |
 | P / Foto | Screenshot speichern |
 | R | Aufrichten/zur freien Startposition; keine Reparatur und keine Fahndungslöschung |
 | F | Pannenhilfe bei Stillstand und ohne Fahndung |
@@ -58,7 +67,7 @@ Im Wasser dreimal direkt auf die Autoscheibe drücken. Eine lange gehaltene Tast
 
 ## Noch offen / Grenzen
 
-Die Stadt und Figuren sind weiterhin stilisiert, nicht fotorealistisch. Normale Autos und einige Modelle sind einfache eigene Geometrien. Fahrmodell, Fußgängerverhalten, KI, Waffen und Aufträge sind vereinfachte Systeme. Nicht alle Gebäude sind begehbar. Individuelle Innenräume, Brücken, Wetter-/Tag-Nacht-/Jahreszeitenwechsel und Multiplayer sind **noch nicht umgesetzt**. Kein Spielkonto, kein Online-Mehrspielerserver.
+Die Stadt und Figuren sind weiterhin stilisiert, nicht fotorealistisch. Normale Autos und einige Modelle sind einfache eigene Geometrien. Fahrmodell, Fußgängerverhalten, KI, Waffen und Aufträge sind vereinfachte Systeme. Nicht alle Gebäude sind begehbar. Individuelle Innenräume, natürliche Hügel-/Steinlandschaften, Flughafen, Geheimlabor, Flug-/Spring-Spezialautos, mehrsprachige Schilder/Sprachauswahl, Festnahme-Zwischenszene, Brücken, Wetter-/Tag-Nacht-/Jahreszeitenwechsel und Multiplayer sind **noch nicht umgesetzt**. Kein Spielkonto, kein Online-Mehrspielerserver.
 
 Geld, Kurierfortschritt, Inventar und Optionen speichern lokal. Position, Gesundheit und aktive Aufträge werden nicht über einen Seitenneustart hinweg gespeichert.
 
@@ -72,6 +81,14 @@ npm start
 
 Das Serverfenster offen lassen. `index.html` nicht direkt öffnen, da Module einen Webserver brauchen. Der lokale Server lauscht nur auf diesem Computer. Zum Spielen ist kein npm install nötig; Bibliotheken und Modelle liegen lokal. Nur optionale Google-Schriften verwenden Internet.
 
+## Lokales Entwickler-Handy
+
+`Developer.bat` doppelklicken. Der Starter öffnet `http://127.0.0.1:3002/?dev=1&v=bugfix-5` und startet bei Bedarf den lokalen Server. Im Spiel F2 oder den Handy-Knopf drücken. Flug: WASD, Leertaste hoch, C runter; rechte Maustaste zum Umsehen. Der Temporegler steuert 5–100 m/s. Unverwundbarkeit ist für Tests anfangs aktiv; zum Testen von Verletzung/Festnahme abschalten. Maximal zwölf zusätzliche Testautos pro Sitzung; Limousine/Sportwagen laden das vorhandene Detailmodell, andere Typen verwenden ihre eigenen vereinfachten Modelle. Es werden keine beliebigen fremden Fahrzeugdateien heruntergeladen.
+
+Karte öffnen, Ziel markieren und im Handy „Zum Karten-Ziel“ wählen, um schnell über die Karte zu testen. „Auto beschädigen“ startet den normalen Acht-Sekunden-Brandtimer, „Explosion testen“ löst nach Schließen des Handys einen kurzen Testtimer aus.
+
+`developer-tools.js` und `Developer.bat` werden **nicht nach GitHub Pages kopiert**. Zusätzlich ist der Einstieg auf Loopback-Hostnamen und `?dev=1` beschränkt. Das ist eine lokale Testhilfe, **keine Identitätsprüfung**: Ein ausschließlich statisches öffentliches Spiel kann keinen sicheren Nur-für-den-Besitzer-Online-Modus bieten. Der Repository-Quellcode bleibt öffentlich und kann von anderen für eigene lokale Kopien verwendet werden.
+
 ## Tests
 
 ```sh
@@ -80,7 +97,7 @@ npm install
 npm run test:browser
 ```
 
-Node-Tests prüfen unter anderem Rampen/Hitboxen, Fahrzeugkontakte, Rückwärtslösen, Springen, schadensfreie Reifenlandungen, Fahndung/Festnahme, Ampeln, Käufe und Speichern. Playwright verwendet installiertes Microsoft Edge für Spielstart, Grafikfehler, Modellladen, Screenshots, Aufträge, Polizei zu Fuß, Personentreffer, Läden, Glas-/Wasser-Escape und emulierte Touch-Steuerung. Die Tests verändern für gezielte Szenarien die Test-Szene; Produktionscode enthält dafür keine Cheat-API.
+Node-Tests prüfen unter anderem Rampen/Hitboxen, Fahrzeugkontakte, Rückwärtslösen, Springen, schadensfreie Reifenlandungen, Fahndung/Festnahme, Ampeln, Käufe und Speichern. Playwright verwendet installiertes Microsoft Edge für Spielstart, Grafikfehler, Modellladen, Screenshots, Aufträge, Polizei zu Fuß, Personentreffer, Läden, Glas-/Wasser-Escape und emulierte Touch-Steuerung. Die Tests verändern für gezielte Szenarien die Test-Szene; es gibt dafür keine globale Produktions-Cheat-API. Neue Regressionen prüfen Bordstein-/Stufenabstieg, Banklandungen, Kopf-/Schuhkontakt, Rampenseiten, Rückfederung, Anbauteile, Explosionsradius, Kamera, Navi und lokale Entwicklerfreigabe. Browser-Tests prüfen auch Handy, Flug, Fahrzeugspawn, Karten-Teleport, echte Sprintanzeige und eine tatsächliche Stadtbank.
 
 ## Veröffentlichung und Quellen
 

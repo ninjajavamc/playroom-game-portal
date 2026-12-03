@@ -251,22 +251,22 @@ export function setupRealism(renderer, scene) {
 }
 
 // Keep the chase camera outside nearby solid buildings rather than looking through walls.
-export function clipCamera(origin, desired, buildings) {
-  let nearest = 1;
-  const dx = desired.x - origin.x, dy = desired.y - origin.y, dz = desired.z - origin.z;
-  for (const b of buildings) {
-    if (Math.abs(b.x - origin.x) > b.w / 2 + 20 || Math.abs(b.z - origin.z) > b.d / 2 + 20) continue;
-    let start = 0, end = nearest;
-    for (const [p, delta, low, high] of [[origin.x, dx, b.x - b.w / 2 - .3, b.x + b.w / 2 + .3], [origin.z, dz, b.z - b.d / 2 - .3, b.z + b.d / 2 + .3], [origin.y, dy, 0, b.h + 1]]) {
-      if (Math.abs(delta) < .0001) { if (p < low || p > high) { start = 2; break; } }
-      else {
-        let t1 = (low - p) / delta, t2 = (high - p) / delta;
-        if (t1 > t2) [t1, t2] = [t2, t1];
-        start = Math.max(start, t1); end = Math.min(end, t2);
-      }
+export function clipCamera(origin, desired, colliders) {
+  let nearest=1;
+  const dx=desired.x-origin.x, dy=desired.y-origin.y, dz=desired.z-origin.z;
+  const list=colliders.query ? colliders.query((origin.x+desired.x)/2,(origin.z+desired.z)/2,Math.max(Math.abs(dx),Math.abs(dz))/2+.3) : colliders;
+  for (const b of list) {
+    if (b.enabled===false) continue;
+    const c=Math.cos(b.yaw||0),s=Math.sin(b.yaw||0);
+    const ox=(origin.x-b.x)*c-(origin.z-b.z)*s, oz=(origin.x-b.x)*s+(origin.z-b.z)*c;
+    const vx=dx*c-dz*s, vz=dx*s+dz*c;
+    let start=0,end=nearest;
+    for (const [p,delta,low,high] of [[ox,vx,-b.w/2-.25,b.w/2+.25],[oz,vz,-b.d/2-.25,b.d/2+.25],[origin.y,dy,(b.y||0)-.25,(b.y||0)+(b.h??100)+.25]]) {
+      if (Math.abs(delta)<.00001) { if (p<low||p>high) { start=2; break; } }
+      else { let t1=(low-p)/delta,t2=(high-p)/delta; if(t1>t2)[t1,t2]=[t2,t1]; start=Math.max(start,t1);end=Math.min(end,t2); }
     }
-    if (start <= end && start >= 0 && start <= nearest) nearest = Math.max(.1, start - .04);
+    if (start<=end&&start>=0&&start<=nearest) nearest=Math.max(0,start-.025);
   }
-  desired.set(origin.x + dx * nearest, origin.y + dy * nearest, origin.z + dz * nearest);
+  desired.set(origin.x+dx*nearest,origin.y+dy*nearest,origin.z+dz*nearest);
   return nearest;
 }
