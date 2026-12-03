@@ -16,7 +16,7 @@ test('Fahndung: Straftat, Flucht, erneute Straftat und Festnahme', () => {
   reportCrime(law, 3); assert.equal(law.heat, 3); assert.equal(law.quiet, 0);
   for (let i = 0; i < 40; i++) updateLaw(law, 1, 100, 10);
   assert.equal(law.heat, 0);
-  reportCrime(law); updateLaw(law, 2, 3, 0);
+  reportCrime(law); updateLaw(law, 5, 3, 0);
   assert.equal(updateLaw(law, 1, 3, 0), 'busted'); assert.equal(law.heat, 0);
 });
 test('Keine Festnahme in der Luft oder beim Schwimmen', () => {
@@ -39,9 +39,9 @@ test('Rampenoberfläche und physischer Sprung mit Landung', () => {
   const ramp = RAMPS[0];
   assert.equal(rampSurface(ramp.x, ramp.z).height, ramp.height / 2);
   assert.equal(rampSurface(30, 30), null);
-  const car = { mesh: { position: { x: 0, y: .18, z: 71.8 }, rotation: {} }, yaw: 0, speed: 24, elevation: 0, airborne: false, verticalSpeed: 0, pitch: 0 };
+  const car = { mesh: { position: { x: ramp.x, y: .18, z: ramp.z + ramp.length / 2 - .2 }, rotation: {} }, yaw: 0, speed: 24, elevation: 0, airborne: false, verticalSpeed: 0, pitch: 0 };
   updateJump(car, .016); assert.ok(car.elevation > 3);
-  car.mesh.position.z = 72.2; updateJump(car, .016); assert.equal(car.airborne, true);
+  car.mesh.position.z = ramp.z + ramp.length / 2 + .2; updateJump(car, .016); assert.equal(car.airborne, true);
   let highest = car.elevation, landed = 0;
   for (let i = 0; i < 200; i++) { landed = Math.max(landed, updateJump(car, .016)); highest = Math.max(highest, car.elevation); }
   assert.ok(highest > ramp.height); assert.ok(landed > 0);

@@ -1,14 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { enterParkedCar } from './helpers.js';
 test('Maus, Rampensprung, direkte Glasgesten, Schwimmen und Krankenhaus-Neustart', async ({ page }) => {
-  test.setTimeout(45000);
+  test.setTimeout(65000);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto('/');
-  await page.getByRole('button', { name: /Jetzt spielen/ }).click();
-  await expect(page.locator('#loading')).toBeHidden();
-  await page.keyboard.down('d'); await page.waitForTimeout(250); await page.keyboard.up('d');
-  await page.keyboard.down('w'); await page.waitForTimeout(1000); await page.keyboard.up('w');
-  await page.keyboard.press('e');
-  await expect(page.locator('#mode')).toHaveText('AM STEUER');
+  await enterParkedCar(page);
   await page.mouse.move(700, 500); await page.mouse.down();
   await expect(page.locator('#speed')).not.toHaveText('0 KM/H');
   await expect(page.locator('#mode')).toHaveText('SPRUNG!', { timeout: 10000 });
@@ -53,10 +48,10 @@ test('iPad: Touch-Bewegung und Pause', async ({ browser }) => {
   await page.goto('http://127.0.0.1:3001/');
   await page.getByRole('button', { name: /Jetzt spielen/ }).click();
   await expect(page.locator('#loading')).toBeHidden();
-  const forward = page.locator('[data-key="w"]');
+  const forward = page.locator('#joystick');
   const bounds = await forward.boundingBox();
   const cdp = await context.newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + 10 }] });
   await expect(page.locator('#speed')).not.toHaveText('0 KM/H');
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.getByRole('button', { name: 'Ⅱ Pause' }).tap();

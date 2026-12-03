@@ -1,60 +1,72 @@
-# City Theft · PLAYROOM
+# City Theft — Alpha 0.3
 
-Ein eigenständiges Stadt-Sandbox-Spiel im Browser. Eigener Name, eigene prozedurale Stadt, eigene Modelle und eigenes SVG-Titelbild. Kein GTA- oder Zelda-Port, keine Originalkarte und keine fremden Spielassets.
+Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Spielen:** https://ninjajavamc.github.io/playroom-game-portal/
+**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=realism-3
 
-## Lokal starten
+## In diesem Versionsstand
 
-`Starten.bat` doppelklicken und http://localhost:3000 öffnen. Oder mit Node.js 20+:
-
-```sh
-npm start
-```
-
-Das Serverfenster offen lassen. `index.html` nicht direkt öffnen, da ES-Module einen Webserver brauchen. Der lokale Server lauscht nur auf diesem Computer. Zum Spielen ist kein npm install nötig; Three.js liegt unter `vendor/`. Nur die optionalen Google-Schriften benötigen Internet.
-
-## Aktueller Stand
-
-- 626 × 626 Meter große Stadtinsel mit 144 Straßenblöcken, vier Parks und 560 Gebäuden plus Uhrturm; über dreimal die bisherige Landfläche.
-- Unterschiedliche Gebäudehöhen, Fassadentexturen, Schaufenster, Vordächer, Bänke, Bäume und Zebrastreifen.
-- Altstadt im Südwesten: Satteldächer, Dachgauben, Schornsteine, Fachwerkdetails, Rundbogentüren und ein Uhrturm. Andere Gebäude besitzen räumliche Balkone und Eingangsstufen.
-- Acht geparkte Autos und vier auf einer äußeren Straßenrunde fahrende Autos. Autos haben abgerundete Karosserien, Felgen, Spiegel, Stoßfänger, Türdetails und rotierende Räder.
-- Arcade-Fahrmodell mit geglätteter, geschwindigkeitsabhängiger Lenkung, Radstand, Bremsen, Rückwärtsfahrt und Karosserieneigung. Kein realistischer Fahrzeug-/Reifensimulator.
-- Unfälle beschädigen und verformen Fahrzeuge, reduzieren die Höchstgeschwindigkeit und erzeugen bei schweren Schäden Rauch. Fahrzeuge können einen Totalschaden bekommen.
-- Drei Polizeistreifen mit Straßen-Navigation, Fahndung, Flucht und Festnahme.
-- Festnahme: Überführung zur Polizeiwache und bis zu $150 Strafe. Gesundheit null: Versorgung am Krankenhaus, bis zu $100 Behandlungskosten, danach weiter spielbar. Kein negativer Kontostand.
-- 48 gehende und auf Gefahren reagierende Fußgänger.
-- Drei Sprungrampen ohne die früheren auffälligen Rampenschilder.
-- Wasser-Escape: sinkendes Auto, direkte Glas-Interaktion ohne Einschlagen-Knopf, Risse, gezeichnete Wischspuren und Splitteranimation. Danach schwimmen und ans Ufer zurückkehren.
-- Ausdauer beim Schwimmen: bei Erschöpfung sinkt die Gesundheit. Am Krankenhaus lässt sich die Gesundheit mit I auffüllen.
-- Große Stadtkarte mit benannten Vierteln, Polizei, Krankenhaus, Werkstatt und Auftragsziel.
-- Polizeiauftrag: an der Wache starten, Fundtasche am Rathaus abholen und zur Wache bringen. An jedem Ziel I drücken. Belohnung: $600. Die Wache autorisiert dafür das erste Auto. Eine kurze Wartezeit verhindert doppelte sofortige Auszahlungen. Neue Straftaten brechen den laufenden Polizeiauftrag ab.
-- Fünf wiederholbare Kurierziele mit je $250 Belohnung. Geld und abgeschlossene Kurieraufträge werden gespeichert, sofern Browser-Speicher verfügbar ist.
-- Touch-Tasten für Tablet/iPad. Echter Safari-/iPad-Hardwaretest steht noch aus.
+- Eigenständiger Titelbildschirm: Spielen, echte Grafik-/Lautstärkeoptionen und Steuerung. Das frühere Fake-Spiele-Portal wurde entfernt.
+- Neue materialbasierte Grafik mit gerichteten Schatten, prozeduralen Oberflächen, Fensterrahmen und Innenraum-Andeutungen, Reflexionshimmel, Fahrzeuglack und niedrigerer, kollisionsgeprüfter Kamera. Schatten abhängig von Qualitätsstufe/Gerät.
+- Detailliertes **Car Concept**-Modell für Startfahrzeug und Sportwagen. Es lädt im Hintergrund; einfache Modelle dienen als Fallback. Andere Fahrzeuge bleiben vereinfachte eigene Modelle. Quellen und Lizenz: [credits.html](credits.html).
+- 818 × 818 Meter große Stadtinsel mit 256 Straßenblöcken, vier Parks, größeren Polizei-/Krankenhaus-/Feuerwehrgebäuden und Uhrturm. Eine geschwungene Küstenstraße ergänzt das Straßengitter.
+- Ladenbeschriftungen an den echten Fassadenmaßen; räumliche Bänke und gemeinsam registrierte Kollisionskörper für kleine Gebäude, Stadtmöbel und Fahrzeuge.
+- Spatial-Hash-Kollisionen mit Höhenprüfung, gedrehten Fahrzeug-Hitboxen, kleinen Bewegungsschritten gegen Durchtunneln und Rückwärtslösen aus bereits überlappenden Kontakten. Rampen sind begehbare Flächen mit soliden hohen Seiten.
+- Verschiedene Fahrzeugtypen mit unterschiedlicher Höchstgeschwindigkeit/Beschleunigung. Acht geparkte und vier normale Verkehrsfahrzeuge plus drei Polizeistreifen. Weitere Autos sind kaufbar.
+- Verkehr bremst vor Personen, anderen Fahrzeugen und roten/gelben Ampeln. Einsteigen nur bei ausreichend geringem Tempo. Beim Herauswerfen eines Fahrers wird eine Person ausgesetzt und die Polizei alarmiert.
+- Rasen und reine Blechschäden lösen keine automatische Fahndung aus. Anfahren, Schlagen oder Beschießen von Personen dagegen schon.
+- Zusammenhängende Aufprallkontakte verursachen keinen permanenten Dauerschaden. Der Fahrer wird nicht zusätzlich allein durch das Anfahren einer Person verletzt.
+- Dellen am Fahrzeugmodell, Rauch, Totalschaden und nach **acht Sekunden** eine einmalige Explosion mit entfernungsabhängigem Umgebungsschaden. Zeit zum Aussteigen und Weglaufen. Pannenhilfe repariert vor einer Explosion bei fehlender Fahndung.
+- Laternen können durch stärkere Aufpralle umkippen und bleiben als übersteigbares Hindernis liegen. Gebäude und die meisten Stadtmöbel bleiben statisch.
+- Rampensprünge mit Schwerkraft, linearem Flugimpuls und Winkelgeschwindigkeit. W/S und A/D ermöglichen Drehungen in der Luft. Reifenlandungen ohne Landeschaden, schlechte Dach-/Seitenlandungen mit Schäden. Stuntgeld für größere saubere Sprünge und vollständige Drehungen. Kein vollständiger Starrkörper-/Reifensimulator.
+- Laufen, Rennen, Springen sowie geglättete Grundanimationen mit Knie-/Ellbogengelenken. Schwimmbewegungen und Rückkehr ans Ufer.
+- Polizei steigt aus, verfolgt zu Fuß und kann erst in unmittelbarer Nähe festnehmen. **Sechs Sekunden** Festnahme mit Fortschrittsanzeige am Rand. Bei höherer Fahndung schießen Beamte, wenn eine freie Sichtlinie besteht.
+- Festnahme → Polizeiwache, bis zu $150 Strafe. Gesundheit null → Krankenhaus, bis zu $100 Behandlungskosten und volle Gesundheit. Kein negativer Kontostand.
+- Polizeiaufträge wechseln zwischen Fundtasche, Medizintransport, Hafenpatrouille und Parkkontrolle, mit unterschiedlichen Zielen und Belohnungen. Fünf Kurierziele und Stuntbelohnungen. Dies sind kleine Aufgaben, keine vollständigen Story-Missionen.
+- Waffenladen und Autohaus: funktionierende Kaufdialoge gegen erspieltes Geld. Munition, Schüsse und Treffer, Gesundheitswerte, gespeichertes Inventar. Keine blutigen Effekte. Kaufdialoge sind noch keine begehbaren Laden-Innenräume.
+- Minikarte mit Nahbereichszoom, große Übersichtskarte mit nummerierten Orten, Auftragsziel und Vierteln.
+- Screenshots per P oder Foto-Taste: PNG der Spielwelt mit Position und Versionskennung zur Fehlerbeschreibung.
+- Synthetische Motor-, Sirenen-, Schritt-, Wasser-, Glas-, Schuss-, Aufprall- und Explosionsgeräusche. Browser kann erst nach einer Eingabe Ton freigeben. Lautstärkeoption und Stummschaltung möglich.
+- iPad-/Tablet-Joystick mit analoger Laufgeschwindigkeit sowie Aktions-, Sprung-/Brems-, Drift- und Zieltasten. Emulierte Touch-Tests; echter iPad-/Safari-Hardwaretest steht aus.
 
 ## Steuerung
 
 | Eingabe | Aktion |
 | --- | --- |
-| Linke Maustaste auf der Spielwelt halten / W / ▲ | Vorwärtslaufen, fahren oder schwimmen |
-| S / ▼ | Rückwärts |
-| A / D oder ◀ / ▶ | Drehen / lenken |
-| E / Ein-Aus | Bei einem nahen Auto ein-/aussteigen, nicht bei hohem Tempo oder im Sprung |
-| I / Interagieren | Polizeiauftrag annehmen, Fundtasche aufnehmen, Auftrag abgeben, Krankenhaus nutzen |
-| M / Karte | Große Stadtkarte, Spiel pausiert währenddessen |
-| Leertaste / Bremse | Bremsen |
-| F / Pannenhilfe | Bei Stillstand und ohne Fahndung zur Werkstatt versetzen und reparieren |
-| R | Zur Startstraße versetzen; repariert nicht und löscht keine Fahndung |
-| Escape / Pause | Pause |
+| WASD / Pfeile | Laufen / Auto fahren / schwimmen |
+| W doppelt antippen oder Shift halten | Rennen zu Fuß |
+| Linksklick | Angreifen zu Fuß; Gas halten im Auto |
+| Leertaste | Zu Fuß springen, im Auto bremsen; kein Auto-Sprungknopf |
+| Shift im Auto | Handbremse / Drift |
+| W/S und A/D in der Luft | Vorwärts-/Rückwärtsdrehung und Rollen |
+| E | Bei langsamem Auto ein-/aussteigen |
+| I | Interagieren, Auftrag, Laden, Krankenhaus |
+| Q | Zielen |
+| J | Angreifen / schießen |
+| 1 / 2 | Gekaufte Waffe wählen; alternativ „Waffe wechseln“ |
+| M | Große Stadtkarte mit Pause |
+| P / Foto | Screenshot speichern |
+| R | Aufrichten/zur freien Startposition; keine Reparatur und keine Fahndungslöschung |
+| F | Pannenhilfe bei Stillstand und ohne Fahndung |
+| Escape | Pause |
 
-Im Wasser direkt dreimal auf die Autoscheibe tippen oder drei deutliche Wischbewegungen darauf machen. Alternativ ist das Glas per Tastatur mit Enter bedienbar. Danach mit den normalen Bewegungstasten ans Ufer schwimmen.
+Im Wasser dreimal direkt auf die Autoscheibe drücken. Eine lange gehaltene Taste oder Wischbewegung malt keine Linien und zählt nicht mehrfach. Alternativ Enter. Danach zum Ufer schwimmen; Ausdauer beobachten.
 
-Autodiebstahl, gefährliche Fahrzeugkollisionen, Anfahren von Personen und anhaltendes Rasen erhöhen die Fahndung. Abstand halten und außer Reichweite bleiben, um die Fahndung abzubauen.
+## Noch offen / Grenzen
 
-## Grenzen der Alpha
+Die Stadt und Figuren sind weiterhin stilisiert, nicht fotorealistisch. Normale Autos und einige Modelle sind einfache eigene Geometrien. Fahrmodell, Fußgängerverhalten, KI, Waffen und Aufträge sind vereinfachte Systeme. Nicht alle Gebäude sind begehbar. Individuelle Innenräume, Brücken, Wetter-/Tag-Nacht-/Jahreszeitenwechsel und Multiplayer sind **noch nicht umgesetzt**. Kein Spielkonto, kein Online-Mehrspielerserver.
 
-Die Stadt und Physik sind weiterhin stilisiert, nicht fotorealistisch. Gebäude haben keine begehbaren Innenräume. Verkehr folgt einer einfachen Runde, Polizeirouten einem Straßengitter. Fußgänger haben keine komplexe Tagesplanung. Keine Waffen, keine vollständige Lebenssimulation und kein Multiplayer. Block Worlds und weitere Karten im Portal sind nur Ankündigungen, keine spielbaren Apps. Position, Gesundheit und laufende Polizeiaufträge werden nicht über einen Seitenneustart hinweg gespeichert.
+Geld, Kurierfortschritt, Inventar und Optionen speichern lokal. Position, Gesundheit und aktive Aufträge werden nicht über einen Seitenneustart hinweg gespeichert.
+
+## Lokal starten
+
+`Starten.bat` doppelklicken, dann http://localhost:3000 öffnen. Oder mit Node.js 20+:
+
+```sh
+npm start
+```
+
+Das Serverfenster offen lassen. `index.html` nicht direkt öffnen, da Module einen Webserver brauchen. Der lokale Server lauscht nur auf diesem Computer. Zum Spielen ist kein npm install nötig; Bibliotheken und Modelle liegen lokal. Nur optionale Google-Schriften verwenden Internet.
 
 ## Tests
 
@@ -64,10 +76,12 @@ npm install
 npm run test:browser
 ```
 
-Unit-Tests prüfen Kollisionen, Fahndung, Fahrphysik, Rampen, Schäden, Auftragsauszahlung, Speicher und Krankenhaus-/Polizei-Neustarts. Playwright verwendet installiertes Microsoft Edge und prüft das Spiel einschließlich vollständigem Polizeiauftrag, Karte, Wasser-Escape, Maus-Halten, Festnahme und emuliertem iPad-Touch. Echte iPad-Hardware ist nicht getestet.
+Node-Tests prüfen unter anderem Rampen/Hitboxen, Fahrzeugkontakte, Rückwärtslösen, Springen, schadensfreie Reifenlandungen, Fahndung/Festnahme, Ampeln, Käufe und Speichern. Playwright verwendet installiertes Microsoft Edge für Spielstart, Grafikfehler, Modellladen, Screenshots, Aufträge, Polizei zu Fuß, Personentreffer, Läden, Glas-/Wasser-Escape und emulierte Touch-Steuerung. Die Tests verändern für gezielte Szenarien die Test-Szene; Produktionscode enthält dafür keine Cheat-API.
 
-## Veröffentlichung
+## Veröffentlichung und Quellen
 
-`.github/workflows/pages.yml` veröffentlicht auf GitHub Pages nur Spieldateien und lokale Assets. Ein Push auf `main` aktualisiert dieselbe öffentliche Adresse. GitHub Pages ist Website-Hosting, kein Multiplayer-Server.
+`.github/workflows/pages.yml` liefert ausschließlich Spiel, Bibliotheken, Assets und Lizenzseite auf GitHub Pages aus. Kein Multiplayer-Backend. Ein Push auf `main` aktualisiert dieselbe öffentliche Adresse.
 
-Three.js r170: MIT-Lizenz, siehe `vendor/THREE-LICENSE.txt`. Das Projekt ist nicht mit Rockstar Games, Nintendo oder Mojang verbunden.
+Car Concept: **Eric Chadwick / Darmstadt Graphics Group GmbH, 2024**, CC-BY-4.0, aus Khronos glTF Sample Assets, basierend auf einem CC0-Ausgangsmodell von Unity Fan. Anpassungen für Darstellung, Farbe, Maßstab und ausgeblendete Emblem-/Kennzeichen-Geometrie. Siehe [Quellen & Lizenzen](credits.html), `assets/car-concept/LICENSE.md` und `metadata.json`.
+
+Three.js r170 mit GLTFLoader/BufferGeometryUtils: MIT, siehe `vendor/THREE-LICENSE.txt`. Lokale Importpfade wurden angepasst. Das Projekt ist nicht mit Rockstar Games, Nintendo, Mojang oder den Modellurhebern als Spielepartner verbunden.

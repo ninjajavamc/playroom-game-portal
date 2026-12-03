@@ -1,24 +1,30 @@
 export const POLICE_DESK = { x: 6, z: 12 };
 export const EVIDENCE = { x: 48, z: 0 };
 export const POLICE_REWARD = 600;
-export function questGoal(quest) {
-  return quest.stage === 'pickup' ? EVIDENCE : POLICE_DESK;
-}
+export const JOBS = [
+  { title: 'Fundtasche abholen', destination: EVIDENCE, reward: 600, instruction: 'Hole die Fundtasche am Rathaus ab und bring sie zur Wache.' },
+  { title: 'Medizintransport', destination: { x: -48, z: 12 }, reward: 750, instruction: 'Hole das Notfallpaket am Krankenhaus ab und liefere es zur Wache.' },
+  { title: 'Hafenpatrouille', destination: { x: 288, z: 96 }, reward: 900, instruction: 'Kontrolliere den Hafenpunkt und melde dich danach an der Wache zurück.' },
+  { title: 'Stadtpark kontrollieren', destination: { x: -192, z: -96 }, reward: 650, instruction: 'Überprüfe den Kontrollpunkt am Westpark und kehre zurück.' },
+];
+export function questInfo(quest) { return JOBS[(quest.jobIndex || 0) % JOBS.length]; }
+export function questGoal(quest) { return quest.stage === 'pickup' ? questInfo(quest).destination : POLICE_DESK; }
 export function interactPolice(quest, position, wanted) {
   if (wanted) return { type: 'blocked', message: 'Mit Fahndung kannst du keinen Polizeiauftrag annehmen.' };
   if (quest.cooldown > 0) return { type: 'blocked', message: 'Die Wache bereitet den nächsten Auftrag vor.' };
   const goal = questGoal(quest);
   if (Math.hypot(position.x - goal.x, position.z - goal.z) > 7) return { type: 'far' };
   if (quest.stage === 'idle') {
-    quest.stage = 'pickup';
-    return { type: 'started', message: 'Polizeiauftrag: Hole die gesicherte Fundtasche am Rathaus ab. Dein erstes Auto ist dafür freigegeben.' };
+    quest.jobIndex = quest.serial || 0; quest.stage = 'pickup';
+    return { type: 'started', message: `${questInfo(quest).instruction} Belohnung: $${questInfo(quest).reward}.` };
   }
   if (quest.stage === 'pickup') {
     quest.stage = 'return';
     return { type: 'picked-up', message: 'Fundtasche abgeholt. Bring sie zurück zur Wache und drücke I.' };
   }
-  quest.stage = 'idle'; quest.cooldown = 20;
-  return { type: 'reward', amount: POLICE_REWARD, message: `Auftrag erledigt! + $${POLICE_REWARD} für deine Hilfe.` };
+  const reward = questInfo(quest).reward;
+  quest.stage = 'idle'; quest.cooldown = 20; quest.serial = (quest.serial || 0) + 1;
+  return { type: 'reward', amount: reward, message: `Auftrag erledigt! + $${reward} für deine Hilfe.` };
 }
 export function loadProgress(storage) {
   try {

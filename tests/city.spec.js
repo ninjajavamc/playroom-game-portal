@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 test('Stadtkarte und vollständiger Polizeiauftrag mit gespeichertem Geld', async ({ page }) => {
-  test.setTimeout(45000);
+  test.setTimeout(60000);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
   await page.getByRole('button', { name: /Jetzt spielen/ }).click();
@@ -13,14 +13,14 @@ test('Stadtkarte und vollständiger Polizeiauftrag mit gespeichertem Geld', asyn
   await expect(page.locator('#city-map-overlay')).toBeHidden();
   await page.keyboard.press('i');
   await expect(page.locator('#mission-title')).toHaveText('Fundtasche abholen');
-  await page.keyboard.down('s'); await page.waitForTimeout(2000); await page.keyboard.up('s');
+  await page.keyboard.down('s'); await page.waitForTimeout(3160); await page.keyboard.up('s');
   await page.keyboard.down('a'); await page.waitForTimeout(560); await page.keyboard.up('a');
-  await page.keyboard.down('w'); await page.waitForTimeout(7600); await page.keyboard.up('w');
+  await page.keyboard.down('w'); await page.waitForTimeout(12350); await page.keyboard.up('w');
   await page.keyboard.press('i');
   await expect(page.locator('#mission-title')).toHaveText('Zurück zur Polizeiwache');
-  await page.keyboard.down('s'); await page.waitForTimeout(7600); await page.keyboard.up('s');
+  await page.keyboard.down('s'); await page.waitForTimeout(12350); await page.keyboard.up('s');
   await page.keyboard.down('d'); await page.waitForTimeout(560); await page.keyboard.up('d');
-  await page.keyboard.down('w'); await page.waitForTimeout(2000); await page.keyboard.up('w');
+  await page.keyboard.down('w'); await page.waitForTimeout(3160); await page.keyboard.up('w');
   await page.keyboard.press('i');
   await expect(page.locator('#money')).toHaveText('$ 600');
   await page.keyboard.press('i');

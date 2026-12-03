@@ -45,7 +45,8 @@ export function addArchitecture(scene, box, mat, buildings, obstacles) {
     box(1.8, .15, .75, x, .25, z + d / 2 + .55, '#a9aaa1');
   }
   if (roofTransforms.length) {
-    const roofs = new THREE.InstancedMesh(roofGeometry, new THREE.MeshLambertMaterial({ color: '#936a50', side: THREE.DoubleSide }), roofTransforms.length);
+    const roofMaterial = mat('#936a50'); roofMaterial.side = THREE.DoubleSide;
+    const roofs = new THREE.InstancedMesh(roofGeometry, roofMaterial, roofTransforms.length);
     roofTransforms.forEach((m, i) => roofs.setMatrixAt(i, m)); scene.add(roofs);
   }
   doors.forEach(door => scene.add(door));
@@ -67,5 +68,5 @@ export function addArchitecture(scene, box, mat, buildings, obstacles) {
   }
   for (const ox of [-2.4, 2.4]) for (const oz of [-2.4, 2.4]) box(.3, 21, .3, x + ox, 11.4, z - 2 + oz, '#c5b99d');
   for (const y of [5, 10, 15]) box(5.3, .25, 5.3, x, y, z - 2, '#c5b99d');
-  obstacles.push({ x, z, w: 10, d: 14 });
+  // Collider registration happens in the shared box builder.
 }

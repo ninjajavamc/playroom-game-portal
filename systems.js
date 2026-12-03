@@ -1,10 +1,11 @@
-import { ROADS } from './world.js?v=city-theft-2';
+import { ROADS } from './world.js?v=realism-3';
 
 export const ESCAPE_DISTANCE = 40;
+export const ARREST_SECONDS = 6;
 export const RAMPS = [
-  { x: 0, z: 66, yaw: 0, width: 11, length: 12, height: 3.2 },
-  { x: 48, z: -78, yaw: Math.PI, width: 5.5, length: 12, height: 3.2 },
-  { x: -76, z: 96, yaw: Math.PI / 2, width: 5.5, length: 12, height: 3.2 },
+  { x: 0, z: 210, yaw: 0, width: 11, length: 12, height: 3.2 },
+  { x: 48, z: -260, yaw: Math.PI, width: 5.5, length: 12, height: 3.2 },
+  { x: -280, z: 144, yaw: Math.PI / 2, width: 5.5, length: 12, height: 3.2 },
 ];
 export function rampSurface(x, z, ramps = RAMPS) {
   for (const ramp of ramps) {
@@ -17,18 +18,23 @@ export function rampSurface(x, z, ramps = RAMPS) {
   }
   return null;
 }
-export function driveVehicle(car, throttle, turn, braking, dt) {
+export function driveVehicle(car, throttle, turn, braking, dt, handbrake = false) {
+  if (car.airborne) { car.speed *= Math.exp(-.035 * dt); return; }
+  if (car.overturned) { car.speed *= Math.exp(-4 * dt); return; }
   const speed = Math.abs(car.speed);
-  const targetSteer = turn * .5 / (1 + speed / 25);
+  const targetSteer = turn * (handbrake ? .65 : .5) / (1 + speed / 25);
   car.steer = (car.steer || 0) + (targetSteer - (car.steer || 0)) * (1 - Math.exp(-7 * dt));
   const reversing = throttle && Math.sign(throttle) !== Math.sign(car.speed) && speed > 1;
-  if (car.health > 0) car.speed += throttle * (reversing ? 24 : 15) * dt;
-  const drag = car.airborne ? .12 : braking ? 6 : throttle ? .25 : .85;
+  if (car.health > 0) car.speed += throttle * (reversing ? 24 : car.acceleration || 15) * dt;
+  const drag = car.airborne ? .12 : braking ? 6 : handbrake ? 1.5 : throttle ? .25 : .85;
   car.speed *= Math.exp(-drag * dt);
-  const maxSpeed = 18 + 18 * car.health / 100;
+  const maxSpeed = (car.maxSpeed || 36) * (.5 + .5 * car.health / 100);
   car.speed = car.health <= 0 ? 0 : Math.max(-11, Math.min(maxSpeed, car.speed));
   const yawRate = car.speed / 2.7 * Math.tan(car.steer);
   car.yaw += Math.max(-1.65, Math.min(1.65, yawRate)) * (car.airborne ? .18 : 1) * dt;
+  const drifting = speed > 15 && (handbrake || Math.abs(car.steer) > .25);
+  car.slip = (car.slip || 0) + ((drifting ? turn * .55 : 0) - (car.slip || 0)) * (1 - Math.exp(-(drifting ? 2 : 4) * dt));
+  car.drifting = Math.abs(car.slip) > .12 && speed > 10;
   car.roll = (car.roll || 0) + (-car.steer * speed * .012 - (car.roll || 0)) * (1 - Math.exp(-5 * dt));
 }
 export function damageVehicle(car, impact) {
@@ -41,16 +47,16 @@ export function newLawState() { return { heat: 0, quiet: 0, escape: 0, capture: 
 export function reportCrime(law, severity = 1) {
   law.heat = Math.min(3, law.heat + severity); law.quiet = 0; law.escape = 0;
 }
-export function updateLaw(law, dt, nearestPolice, speed, airborne = false) {
+export function updateLaw(law, dt, nearestPolice, speed, airborne = false, nearestOfficer = nearestPolice, arrestRange = 5.5) {
   if (!law.heat) { law.capture = 0; return null; }
   law.quiet += dt;
   if (nearestPolice > ESCAPE_DISTANCE && law.quiet > 12) {
     law.escape += dt;
     if (law.escape >= 8) { law.heat--; law.escape = 0; }
   } else law.escape = 0;
-  if (nearestPolice < 5.5 && Math.abs(speed) < 3 && !airborne) law.capture += dt;
+  if (nearestOfficer < arrestRange && Math.abs(speed) < 3 && !airborne) law.capture += dt;
   else law.capture = Math.max(0, law.capture - dt * 2);
-  if (law.capture >= 3) {
+  if (law.capture >= ARREST_SECONDS) {
     Object.assign(law, newLawState()); return 'busted';
   }
   return null;
@@ -74,32 +80,61 @@ export function nextPoliceNode(node, target, patrolIndex = 0) {
     return distance(n) < distance(best) ? n : best;
   });
 }
-export function updateJump(car, dt) {
+export function resetAir(car) {
+  Object.assign(car, { airborne: false, elevation: 0, verticalSpeed: 0, pitch: 0, airRoll: 0, pitchVelocity: 0, rollVelocity: 0, overturned: false, lastRamp: null, landingThisStep: null, suspensionPitch: 0, wasBlocked: false });
+  if (car.pivot) car.pivot.rotation.set(0, 0, 0);
+}
+export function updateJump(car, dt, input = {}) {
   const surface = rampSurface(car.mesh.position.x, car.mesh.position.z);
+  car.airRoll ??= 0; car.landingThisStep = null;
+  const support = car.groundSurface || 0;
   let landingImpact = 0;
-  if (!car.airborne) {
+  if (!car.airborne && !car.overturned) {
     if (surface) {
       car.elevation = surface.height;
       const alignment = Math.cos(car.yaw - surface.ramp.yaw);
       car.pitch = -Math.atan(surface.ramp.height / surface.ramp.length) * alignment;
-    } else if (car.elevation > .1) {
+    } else if (car.elevation > support + .1) {
       car.airborne = true;
       const ramp = car.lastRamp;
-      car.verticalSpeed = ramp ? Math.max(0, car.speed * Math.cos(car.yaw - ramp.yaw)) * ramp.height / ramp.length : 0;
-    } else { car.elevation = 0; car.pitch = 0; }
+      const forward = ramp ? Math.max(0, car.speed * Math.cos(car.yaw - ramp.yaw)) : 0;
+      car.verticalSpeed = ramp ? forward * ramp.height / ramp.length : 0;
+      // Rotational impulse at take-off; subsequent motion is angular momentum plus input torque.
+      car.pitchVelocity = forward > 27 ? -Math.min(2.85, forward * .115) : 0;
+      car.rollVelocity = (car.steer || 0) * Math.abs(car.speed) * .12;
+      car.flightX = Math.sin(car.yaw) * car.speed; car.flightZ = Math.cos(car.yaw) * car.speed;
+      car.airPitchTravel = 0; car.airRollTravel = 0; car.launchX = car.mesh.position.x; car.launchZ = car.mesh.position.z;
+    } else { car.elevation = support; car.pitch = 0; car.airRoll = 0; }
   }
   if (car.airborne) {
-    car.verticalSpeed -= 17 * dt;
-    car.elevation += car.verticalSpeed * dt;
-    car.pitch *= Math.exp(-2 * dt);
-    const floor = surface?.height || 0;
+    car.pitchVelocity = ((car.pitchVelocity || 0) - (input.pitch || 0) * 1.4 * dt) * Math.exp(-.025 * dt);
+    car.rollVelocity = ((car.rollVelocity || 0) + (input.roll || 0) * 2.8 * dt) * Math.exp(-.025 * dt);
+    car.pitch += car.pitchVelocity * dt; car.airRoll += car.rollVelocity * dt;
+    car.airPitchTravel = (car.airPitchTravel || 0) + Math.abs(car.pitchVelocity * dt);
+    car.airRollTravel = (car.airRollTravel || 0) + Math.abs(car.rollVelocity * dt);
+    car.verticalSpeed -= 9.81 * dt; car.elevation += car.verticalSpeed * dt;
+    const floor = Math.max(surface?.height || 0, support);
     if (car.elevation <= floor && car.verticalSpeed < 0) {
       landingImpact = Math.abs(car.verticalSpeed);
+      const up = Math.cos(car.pitch) * Math.cos(car.airRoll);
+      const wheels = up > .72 && Math.abs(Math.sin(car.pitch)) < .7 && Math.abs(Math.sin(car.airRoll)) < .7;
+      const force = Math.max(12, landingImpact * 1.7);
+      car.health ??= 100;
+      const damage = wheels ? 0 : damageVehicle(car, force);
+      car.landingThisStep = { wheels, impact: landingImpact, damage, flips: Math.floor((car.airPitchTravel + .25) / (Math.PI * 2)), rolls: Math.floor((car.airRollTravel + .25) / (Math.PI * 2)), distance: Math.hypot(car.mesh.position.x - (car.launchX || 0), car.mesh.position.z - (car.launchZ || 0)) };
+      car.overturned = !wheels && up < .25;
       car.elevation = floor; car.verticalSpeed = 0; car.airborne = false;
+      if (car.overturned) {
+        if (Math.cos(car.airRoll) < .25) { car.airRoll = Math.PI; car.pitch = 0; } else { car.pitch = Math.PI; car.airRoll = 0; }
+        car.speed *= .1;
+      } else { car.pitch = 0; car.airRoll = 0; }
+      car.pitchVelocity = 0; car.rollVelocity = 0;
     }
   }
   car.lastRamp = surface?.ramp || null;
   car.mesh.position.y = .18 + car.elevation;
-  car.mesh.rotation.x = car.pitch;
+  const visual = car.pivot || car.mesh;
+  visual.rotation.x = car.pitch;
+  visual.rotation.z = car.airborne || car.overturned ? car.airRoll : (car.roll || 0);
   return landingImpact;
 }
