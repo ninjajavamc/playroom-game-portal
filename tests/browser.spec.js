@@ -14,7 +14,9 @@ test('Eigener Titelbildschirm, echte Optionen, Grafik und Screenshot', async ({ 
   await expect(page.locator('#loading')).toBeHidden();
   await expect(page.locator('#viewport canvas')).toBeVisible();
   await expect(page.locator('#viewport canvas')).toHaveAttribute('data-detailed-car', 'ready', { timeout: 20000 });
-  await page.screenshot({ path: 'test-results/realism-city.png' });
+  await expect(page.locator('#viewport canvas')).toHaveAttribute('data-photo-assets', 'ready', { timeout: 30000 });
+  await expect(page.locator('.game-logo')).toContainText('ALPHA 0.4');
+  await page.screenshot({ path: 'test-results/photo-city.png' });
   const download = page.waitForEvent('download'); await page.keyboard.press('p');
   expect((await download).suggestedFilename()).toMatch(/City-Theft.*\.png$/);
   await page.keyboard.press('Escape'); await expect(page.locator('#pause-overlay')).toBeVisible();
@@ -25,6 +27,8 @@ test('Eigener Titelbildschirm, echte Optionen, Grafik und Screenshot', async ({ 
 });
 test('Parkendes Auto legal, bremsen, aussteigen und Menü', async ({ page }) => {
   await page.goto('/'); await page.getByRole('button', { name: /Jetzt spielen/ }).click(); await expect(page.locator('#loading')).toBeHidden();
+  await expect(page.locator('#viewport canvas')).toHaveAttribute('data-photo-assets', 'ready', { timeout: 30000 });
+  await expect(page.locator('#viewport canvas')).toHaveAttribute('data-detailed-car', 'ready', { timeout: 20000 });
   await page.keyboard.down('d'); await page.waitForTimeout(250); await page.keyboard.up('d');
   await page.keyboard.down('w'); await page.waitForTimeout(1000); await page.keyboard.up('w'); await page.keyboard.press('e');
   await expect(page.locator('#mode')).toHaveText('AM STEUER');

@@ -1,7 +1,8 @@
 import * as THREE from './vendor/three.module.js';
 import { loadSettings } from './settings.js?v=realism-3';
+import { loadPhotoAssets } from './photo-assets.js?v=photo-4';
 
-// All surface maps and the reflection sky are generated locally, not copied assets.
+// Procedural fallbacks start immediately; selected local CC0 photographs load afterwards.
 function texture(draw, size = 256) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d'); draw(ctx, size);
@@ -41,6 +42,12 @@ function worldUV(material, scaleX, scaleY = scaleX) {
       #ifdef USE_BUMPMAP
         vBumpMapUv = physicalUv;
       #endif
+      #ifdef USE_NORMALMAP
+        vNormalMapUv = physicalUv;
+      #endif
+      #ifdef USE_ROUGHNESSMAP
+        vRoughnessMapUv = physicalUv;
+      #endif
     `);
   };
   material.customProgramCacheKey = () => `city-surface-${scaleX}-${scaleY}`;
@@ -77,7 +84,7 @@ export function setupRealism(renderer, scene) {
   sky.mapping = THREE.EquirectangularReflectionMapping;
   scene.background = sky; scene.fog = new THREE.Fog('#b9c9ce', 110, 430);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromEquirectangular(sky); scene.environment = environment.texture;
+  let environment = pmrem.fromEquirectangular(sky); scene.environment = environment.texture;
   scene.environmentIntensity = .65; pmrem.dispose();
   scene.add(new THREE.HemisphereLight('#d9e8f2', '#8b8873', 1.3));
   const sun = new THREE.DirectionalLight('#fff0d6', 3.4);
@@ -139,6 +146,46 @@ export function setupRealism(renderer, scene) {
     ctx.fillStyle = '#9babae'; ctx.fillRect(size / 2 - 3, 0, 6, size); ctx.fillRect(0, size * .27, size, 5);
   });
   const cache = new Map();
+  let photographs = null, photoPromise = null;
+  function applyPhotograph(result) {
+    if (!photographs) return;
+    const color = result.userData.surfaceColor, kind = result.userData.surfaceKind;
+    let key;
+    if (kind === 'facade') key = ['#596779', '#4c596b'].includes(color) ? 'concrete' : 'brick';
+    else if (['#41464b', '#3e4348'].includes(color)) key = 'asphalt';
+    else if (color === '#8e8b8b') key = 'paving';
+    else if (color === '#536f56') key = 'grass';
+    else if (kind === 'roof') key = 'roof';
+    else if (['#a6a0a4', '#545967', '#b4aa91', '#a69b83', '#c5b99d', '#d5c6a7'].includes(color)) key = 'concrete';
+    if (!key) return;
+    const photo = photographs.materials[key];
+    result.map = photo.color; result.normalMap = photo.normal; result.roughnessMap = photo.roughness; result.bumpMap = null;
+    result.normalScale.set(.65, .65); result.roughness = 1;
+    result.color.set('#ffffff');
+    if (key === 'brick' || key === 'concrete') result.color.lerp(new THREE.Color(color), .08);
+    worldUV(result, 1 / photo.metres[0], 1 / photo.metres[1]);
+    result.userData.photoAsset = key; result.needsUpdate = true;
+  }
+  async function loadPhotographs() {
+    if (photoPromise) return photoPromise;
+    const quality = loadSettings().quality;
+    if (quality === 'low') { renderer.domElement.dataset.photoAssets = 'skipped'; return; }
+    renderer.domElement.dataset.photoAssets = 'loading';
+    photoPromise = (async () => {
+      photographs = await loadPhotoAssets(renderer, quality);
+      for (const result of cache.values()) applyPhotograph(result);
+      const generator = new THREE.PMREMGenerator(renderer), next = generator.fromEquirectangular(photographs.sky);
+      generator.dispose(); environment.dispose(); environment = next;
+      scene.background?.dispose(); scene.background = photographs.sky; scene.backgroundIntensity = .8;
+      scene.environment = environment.texture; scene.environmentIntensity = .75;
+      renderer.domElement.dataset.photoAssets = 'ready';
+    })().catch(error => {
+      renderer.domElement.dataset.photoAssets = 'fallback';
+      console.warn('Fotomaterialien konnten nicht geladen werden; Ersatzmaterialien bleiben aktiv.', error);
+      photoPromise = null;
+    });
+    return photoPromise;
+  }
   const facades = new Set(['#666d7c', '#807d86', '#596779', '#8d7e7b', '#4c596b', '#737387']);
   function material(color, emissive = false) {
     const key = `${color}-${emissive}`;
@@ -158,8 +205,8 @@ export function setupRealism(renderer, scene) {
     }
     if (['#c49b81', '#303c51', '#262a36', '#777d80', '#a87869', '#789287', '#9385ae', '#c4ae79', '#443c35', '#26343b', '#293035'].includes(color)) { result.map = null; result.bumpMap = null; result.roughness = .8; }
     if (['#89959b', '#a9b0b4', '#b3b8bd', '#9aa5ae'].includes(color)) { result.metalness = .8; result.roughness = .3; result.map = null; result.bumpMap = null; }
-    result.userData.surfaceKind = kind;
-    worldUV(result, scaleX, scaleY); cache.set(key, result); return result;
+    result.userData.surfaceKind = kind; result.userData.surfaceColor = color;
+    worldUV(result, scaleX, scaleY); applyPhotograph(result); cache.set(key, result); return result;
   }
   const windowMaterial = new THREE.MeshStandardMaterial({ color: '#b2bdc3', map: windowMap, roughness: .2, metalness: .32, envMapIntensity: .8 });
   windowMaterial.userData.surfaceKind = 'glass';
@@ -189,7 +236,7 @@ export function setupRealism(renderer, scene) {
   return {
     material, windowMaterial, glassMaterial, capsuleGeometry: capsule, cabinGeometry: slopingCabin(), sideGlassGeometry: sideGlass(),
     paintMaterial: color => new THREE.MeshPhysicalMaterial({ color, roughness: .27, metalness: .3, clearcoat: .9, clearcoatRoughness: .16, envMapIntensity: .9 }),
-    contactShadow, prepareScene,
+    contactShadow, prepareScene, loadPhotographs,
     updateLighting(position) {
       const x = Math.round(position.x / 6) * 6, z = Math.round(position.z / 6) * 6;
       sun.position.set(x - 70, 120, z - 55); sun.target.position.set(x, 0, z);

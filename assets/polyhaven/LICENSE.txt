@@ -1,0 +1,15 @@
+Selected Poly Haven assets — CC0 1.0 Universal
+
+The texture maps and HDRI in this folder are distributed under CC0-1.0.
+License summary: https://creativecommons.org/publicdomain/zero/1.0/
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Poly Haven asset license: https://polyhaven.com/license
+
+The exact source pages, artists, original download URLs, measured texture sizes,
+file sizes and SHA-256 checksums are recorded in manifest.json.
+Only the CC0 asset files are included, not Poly Haven's website design, example
+renders, logos, avatars or gallery submissions.
+
+The runtime may resize texture maps to 512px for balanced quality. Original
+1K files are retained here. The HDRI provides the sky and reflection lighting.
+Re-fetch script: scripts/fetch-photo-assets.mjs (development only).

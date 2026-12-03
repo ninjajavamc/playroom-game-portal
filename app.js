@@ -13,7 +13,7 @@ document.querySelector('#play-button').onclick = async () => {
   if (starting) return; starting = true; menu.hidden = true; game.hidden = false; loading.hidden = false; loading.textContent = 'City Theft wird geladen …';
   try {
     if (!instance) {
-      const { createGame } = await import('./game.js?v=realism-3');
+      const { createGame } = await import('./game.js?v=photo-4');
       instance = createGame(() => { instance.stop(); game.hidden = true; menu.hidden = false; document.querySelector('#play-button').focus(); });
     }
     instance.start(); loading.hidden = true;

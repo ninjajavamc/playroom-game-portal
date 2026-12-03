@@ -7,7 +7,7 @@ import { POLICE_DESK, EVIDENCE, questGoal, questInfo, interactPolice, loadProgre
 import { HOSPITAL, hurt, updateVitals, respawnData } from './life.js';
 import { attachGlassInput } from './glass-input.js?v=realism-3';
 import { addArchitecture } from './architecture.js?v=realism-3';
-import { setupRealism, clipCamera } from './realism.js?v=realism-3';
+import { setupRealism, clipCamera } from './realism.js?v=photo-4';
 import { spatialIndex, moveWalker, jumpWalker, moveVehicle, terrainHeight, touchesCar, carCollider } from './collision.js?v=realism-3';
 import { createCharacter, animateCharacter } from './character.js?v=realism-3';
 import { createProps } from './props.js?v=realism-3';
@@ -15,7 +15,7 @@ import { createTraffic } from './traffic.js?v=realism-3';
 import { createOfficers } from './police.js?v=realism-3';
 import { createEffects } from './effects.js?v=realism-3';
 import { createAudio } from './audio.js?v=realism-3';
-import { saveScreenshot } from './screenshot.js?v=realism-3';
+import { saveScreenshot } from './screenshot.js?v=photo-4';
 import { setupJoystick } from './joystick.js?v=realism-3';
 import { loadSettings } from './settings.js?v=realism-3';
 import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=realism-3';
@@ -826,7 +826,7 @@ export function createGame(onQuit) {
   return {
     start() {
       if (running) return;
-      running = true; settings = loadSettings(); visuals.applySettings(); sound.setVolume(settings.volume ?? .45); sound.unlock();
+      running = true; settings = loadSettings(); visuals.applySettings(); visuals.loadPhotographs(); sound.setVolume(settings.volume ?? .45); sound.unlock();
       $('#game').classList.toggle('minimal-hud', !settings.help);
       if (!detailedRequested && settings.quality !== 'low') { detailedRequested = true; upgradeDetailedCars(settings.quality === 'balanced' ? cars.slice(0, 1) : cars, renderer.domElement); }
       pause(false); last = performance.now();

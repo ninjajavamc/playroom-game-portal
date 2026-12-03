@@ -1,0 +1,205 @@
+{
+  "license": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/license",
+  "assets": {
+    "brick": {
+      "id": "brick_wall_005",
+      "page": "https://polyhaven.com/a/brick_wall_005",
+      "authors": {
+        "Dario Barresi": "Processing",
+        "Dimitrios Savva": "Photography"
+      },
+      "metres": [
+        1.440000057220459,
+        1.440000057220459
+      ],
+      "maps": {
+        "color": {
+          "file": "brick_wall_005/color.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_005/brick_wall_005_diff_1k.jpg",
+          "bytes": 920325,
+          "sha256": "415017e21a9efc3ed5ab2a43a1c58855fadac8d4181c4bb84e4366a1cc0b687e"
+        },
+        "normal": {
+          "file": "brick_wall_005/normal.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_005/brick_wall_005_nor_gl_1k.jpg",
+          "bytes": 1094594,
+          "sha256": "d285084974c83cceae6ca4bc02e19fa96097c6eb1308480e0ae8bc7c947e3d29"
+        },
+        "roughness": {
+          "file": "brick_wall_005/roughness.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_005/brick_wall_005_rough_1k.jpg",
+          "bytes": 366199,
+          "sha256": "913f48389c66301ecc0a4fe678495583000e9aae4a7a69ff664f141e425e504c"
+        }
+      }
+    },
+    "concrete": {
+      "id": "concrete_wall_009",
+      "page": "https://polyhaven.com/a/concrete_wall_009",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "metres": [
+        1.8049999475479126,
+        1.8049999475479126
+      ],
+      "maps": {
+        "color": {
+          "file": "concrete_wall_009/color.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_diff_1k.jpg",
+          "bytes": 626688,
+          "sha256": "59811fad71658323462287b072eef22ebb857c13bba63eeff34842a4d4dba8fe"
+        },
+        "normal": {
+          "file": "concrete_wall_009/normal.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_nor_gl_1k.jpg",
+          "bytes": 518536,
+          "sha256": "0caa2f8681b5c81de775d32deb6ad0644e9f943015faf42e1e7cccfbd6c5c04f"
+        },
+        "roughness": {
+          "file": "concrete_wall_009/roughness.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_rough_1k.jpg",
+          "bytes": 766943,
+          "sha256": "109424f91c6c385b7c2b5791e2d9f8c9d082d9d5665dae42c35df96410ea05d1"
+        }
+      }
+    },
+    "asphalt": {
+      "id": "clean_asphalt",
+      "page": "https://polyhaven.com/a/clean_asphalt",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "metres": [
+        2.0999999046325684,
+        2.0999999046325684
+      ],
+      "maps": {
+        "color": {
+          "file": "clean_asphalt/color.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_diff_1k.jpg",
+          "bytes": 697630,
+          "sha256": "ddf9224e9cfa3eb2998d9097e4cd34bd3630c85e0e6798e5a0a000415a684083"
+        },
+        "normal": {
+          "file": "clean_asphalt/normal.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_nor_gl_1k.jpg",
+          "bytes": 776360,
+          "sha256": "99cdf6b6f0b8a319d206e1d561bf2a5d9933d8d33e1d685f8e25388101d21310"
+        },
+        "roughness": {
+          "file": "clean_asphalt/roughness.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_rough_1k.jpg",
+          "bytes": 641634,
+          "sha256": "2280be133c104eb04370b625ebcc7f6709d2173b43ae2cd15a0074c26f492bf9"
+        }
+      }
+    },
+    "paving": {
+      "id": "concrete_pavement",
+      "page": "https://polyhaven.com/a/concrete_pavement",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "metres": [
+        1.8000000715255737,
+        1.8000000715255737
+      ],
+      "maps": {
+        "color": {
+          "file": "concrete_pavement/color.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_diff_1k.jpg",
+          "bytes": 926197,
+          "sha256": "70d3ff969a7421c7ae057b5d16386d11f5e59c6740db643352e1039413f419c4"
+        },
+        "normal": {
+          "file": "concrete_pavement/normal.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_nor_gl_1k.jpg",
+          "bytes": 1184345,
+          "sha256": "a5009e409ff0f7b2d19e1316fe5e2b2b4f28e4a6b79990a664be69d4e8a0e690"
+        },
+        "roughness": {
+          "file": "concrete_pavement/roughness.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_rough_1k.jpg",
+          "bytes": 475799,
+          "sha256": "99f81099af07b009134b6a81bf0f95ab16da09c57156cc2ed534975664a68533"
+        }
+      }
+    },
+    "grass": {
+      "id": "grass_ground",
+      "page": "https://polyhaven.com/a/grass_ground",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "metres": [
+        2.509999990463257,
+        2.509999990463257
+      ],
+      "maps": {
+        "color": {
+          "file": "grass_ground/color.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg",
+          "bytes": 876584,
+          "sha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b"
+        },
+        "normal": {
+          "file": "grass_ground/normal.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg",
+          "bytes": 1310516,
+          "sha256": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826"
+        },
+        "roughness": {
+          "file": "grass_ground/roughness.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_rough_1k.jpg",
+          "bytes": 328190,
+          "sha256": "111341f948b7e073edf7ac6add8777e1bf10df8959400df3863243e89bbc8c08"
+        }
+      }
+    },
+    "roof": {
+      "id": "clay_roof_tiles",
+      "page": "https://polyhaven.com/a/clay_roof_tiles",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "metres": [
+        4,
+        4
+      ],
+      "maps": {
+        "color": {
+          "file": "clay_roof_tiles/color.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles/clay_roof_tiles_diff_1k.jpg",
+          "bytes": 878367,
+          "sha256": "aac0f4e742a2cce21afb5dfb523b47c720c6a8e2782a312b823608fe3f80eae6"
+        },
+        "normal": {
+          "file": "clay_roof_tiles/normal.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles/clay_roof_tiles_nor_gl_1k.jpg",
+          "bytes": 1101177,
+          "sha256": "e6b364661f6c3045bf5268f684047968fc6550e5fa9b22b4b1266df47b495faa"
+        },
+        "roughness": {
+          "file": "clay_roof_tiles/roughness.jpg",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles/clay_roof_tiles_rough_1k.jpg",
+          "bytes": 306665,
+          "sha256": "9dbddfda928ea582e520d5e6fe7fadcfb886a169df9aa8ecaefa689363679b58"
+        }
+      }
+    }
+  },
+  "sky": {
+    "id": "kloppenheim_06_puresky",
+    "page": "https://polyhaven.com/a/kloppenheim_06_puresky",
+    "authors": {
+      "Greg Zaal": "Original",
+      "Jarod Guest": "Sky edits"
+    },
+    "file": "kloppenheim_06_puresky/sky.hdr",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_06_puresky_1k.hdr",
+    "bytes": 1173154,
+    "sha256": "206c67e3a1b992282821cf06662bdd69bbb4915c1c4444a66338a40d6a7d4e34"
+  }
+}

@@ -1,13 +1,17 @@
-# City Theft — Alpha 0.3
+# City Theft — Alpha 0.4
 
 Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=realism-3
+**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=photo-4
 
 ## In diesem Versionsstand
 
+**Neu in 0.4:** Fotografierte CC0-Materialien von Poly Haven ersetzen weitere prozedurale Platzhalter: Ziegel, Beton, Asphalt, Gehwege, Gras und Dächer. Farb-, Normal- und Rauheitskarten werden in metrischer Größe verwendet. Ein fotografierter HDR-Himmel liefert Hintergrund und Reflexionsbeleuchtung. Hoch: 1K-Texturen; Ausgewogen: auf 512 Pixel verkleinert; Niedrig: leichte Ersatzmaterialien. Die neuen Dateien laden beim ersten Start im Hintergrund. Das ist keine neue fotorealistische Gebäude- oder Figurenbibliothek – vereinfachte Geometrien bleiben teilweise erhalten.
+
+Quellen, Künstler, Lizenz und Prüfsummen: `assets/polyhaven/manifest.json`, `assets/polyhaven/LICENSE.txt` und [Quellen & Lizenzen](credits.html). Reproduzierbarer Entwickler-Download: `node scripts/fetch-photo-assets.mjs` (nicht zum Spielen nötig).
+
 - Eigenständiger Titelbildschirm: Spielen, echte Grafik-/Lautstärkeoptionen und Steuerung. Das frühere Fake-Spiele-Portal wurde entfernt.
-- Neue materialbasierte Grafik mit gerichteten Schatten, prozeduralen Oberflächen, Fensterrahmen und Innenraum-Andeutungen, Reflexionshimmel, Fahrzeuglack und niedrigerer, kollisionsgeprüfter Kamera. Schatten abhängig von Qualitätsstufe/Gerät.
+- Materialbasierte Grafik mit gerichteten Schatten, fotografierten Oberflächen mit prozeduralen Fallbacks, Fensterrahmen und Innenraum-Andeutungen, HDR-Reflexionshimmel, Fahrzeuglack und niedrigerer, kollisionsgeprüfter Kamera. Schatten abhängig von Qualitätsstufe/Gerät.
 - Detailliertes **Car Concept**-Modell für Startfahrzeug und Sportwagen. Es lädt im Hintergrund; einfache Modelle dienen als Fallback. Andere Fahrzeuge bleiben vereinfachte eigene Modelle. Quellen und Lizenz: [credits.html](credits.html).
 - 818 × 818 Meter große Stadtinsel mit 256 Straßenblöcken, vier Parks, größeren Polizei-/Krankenhaus-/Feuerwehrgebäuden und Uhrturm. Eine geschwungene Küstenstraße ergänzt das Straßengitter.
 - Ladenbeschriftungen an den echten Fassadenmaßen; räumliche Bänke und gemeinsam registrierte Kollisionskörper für kleine Gebäude, Stadtmöbel und Fahrzeuge.
@@ -84,4 +88,6 @@ Node-Tests prüfen unter anderem Rampen/Hitboxen, Fahrzeugkontakte, Rückwärtsl
 
 Car Concept: **Eric Chadwick / Darmstadt Graphics Group GmbH, 2024**, CC-BY-4.0, aus Khronos glTF Sample Assets, basierend auf einem CC0-Ausgangsmodell von Unity Fan. Anpassungen für Darstellung, Farbe, Maßstab und ausgeblendete Emblem-/Kennzeichen-Geometrie. Siehe [Quellen & Lizenzen](credits.html), `assets/car-concept/LICENSE.md` und `metadata.json`.
 
-Three.js r170 mit GLTFLoader/BufferGeometryUtils: MIT, siehe `vendor/THREE-LICENSE.txt`. Lokale Importpfade wurden angepasst. Das Projekt ist nicht mit Rockstar Games, Nintendo, Mojang oder den Modellurhebern als Spielepartner verbunden.
+Poly Haven: ausgewählte Texturkarten und HDRI unter CC0-1.0; genaue Quellen und Urheber im mitgelieferten Manifest. Es werden keine Website-Galeriebilder, Logos oder Layouts kopiert.
+
+Three.js r170 mit GLTFLoader, RGBELoader und BufferGeometryUtils: MIT, siehe `vendor/THREE-LICENSE.txt`. Lokale Importpfade wurden angepasst. Das Projekt ist nicht mit Rockstar Games, Nintendo, Mojang oder den Modellurhebern als Spielepartner verbunden.
