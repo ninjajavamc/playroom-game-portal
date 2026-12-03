@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import { LIMIT, SHORE, ROADS, DISTRICTS, MISSIONS, blocked, slide, inWater } from './world.js';
-import { RAMPS, ESCAPE_DISTANCE, driveVehicle, damageVehicle, newLawState, reportCrime, updateLaw, nearestRoad, nextPoliceNode, updateJump } from './systems.js';
+import { LIMIT, SHORE, ROADS, DISTRICTS, MISSIONS, blocked, slide, inWater } from './world.js?v=city-theft-2';
+import { RAMPS, ESCAPE_DISTANCE, driveVehicle, damageVehicle, newLawState, reportCrime, updateLaw, nearestRoad, nextPoliceNode, updateJump } from './systems.js?v=city-theft-2';
 
 import { facadeTexture, addCityDetails, roundedGeometry } from './city-details.js';
 import { POLICE_DESK, EVIDENCE, questGoal, interactPolice, loadProgress } from './quests.js';

@@ -12,7 +12,7 @@ async function start() {
   loading.textContent = 'Die Stadt wird aufgebaut …';
   try {
     if (!instance) {
-      const { createGame } = await import('./game.js');
+      const { createGame } = await import('./game.js?v=city-theft-2');
       instance = createGame(() => {
         instance.stop();
         game.hidden = true;

@@ -1,4 +1,4 @@
-import { ROADS } from './world.js';
+import { ROADS } from './world.js?v=city-theft-2';
 
 export const ESCAPE_DISTANCE = 40;
 export const RAMPS = [
