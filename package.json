@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test world.test.js systems.test.js",
+    "test": "node --test world.test.js systems.test.js quests.test.js",
     "test:browser": "playwright test"
   },
   "devDependencies": {

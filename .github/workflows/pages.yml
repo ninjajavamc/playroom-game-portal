@@ -22,7 +22,7 @@ jobs:
       - name: Nur Spieldateien bereitstellen
         run: |
           mkdir public
-          cp index.html style.css gameplay.css app.js game.js world.js systems.js public/
+          cp index.html style.css gameplay.css city-ui.css app.js game.js world.js systems.js quests.js life.js glass-input.js architecture.js city-details.js public/
           cp -r vendor assets public/
       - uses: actions/upload-pages-artifact@v3
         with:

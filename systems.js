@@ -17,6 +17,20 @@ export function rampSurface(x, z, ramps = RAMPS) {
   }
   return null;
 }
+export function driveVehicle(car, throttle, turn, braking, dt) {
+  const speed = Math.abs(car.speed);
+  const targetSteer = turn * .5 / (1 + speed / 25);
+  car.steer = (car.steer || 0) + (targetSteer - (car.steer || 0)) * (1 - Math.exp(-7 * dt));
+  const reversing = throttle && Math.sign(throttle) !== Math.sign(car.speed) && speed > 1;
+  if (car.health > 0) car.speed += throttle * (reversing ? 24 : 15) * dt;
+  const drag = car.airborne ? .12 : braking ? 6 : throttle ? .25 : .85;
+  car.speed *= Math.exp(-drag * dt);
+  const maxSpeed = 18 + 18 * car.health / 100;
+  car.speed = car.health <= 0 ? 0 : Math.max(-11, Math.min(maxSpeed, car.speed));
+  const yawRate = car.speed / 2.7 * Math.tan(car.steer);
+  car.yaw += Math.max(-1.65, Math.min(1.65, yawRate)) * (car.airborne ? .18 : 1) * dt;
+  car.roll = (car.roll || 0) + (-car.steer * speed * .012 - (car.roll || 0)) * (1 - Math.exp(-5 * dt));
+}
 export function damageVehicle(car, impact) {
   const damage = Math.max(0, impact - 4) * 2.8;
   car.health = Math.max(0, car.health - damage);

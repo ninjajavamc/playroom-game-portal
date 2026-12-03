@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-test('Maustaste halten, Rampensprung, Scheibe zerbrechen und zurückschwimmen', async ({ page }) => {
+test('Maus, Rampensprung, direkte Glasgesten, Schwimmen und Krankenhaus-Neustart', async ({ page }) => {
   test.setTimeout(45000);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
@@ -15,11 +15,15 @@ test('Maustaste halten, Rampensprung, Scheibe zerbrechen und zurückschwimmen', 
   await page.screenshot({ path: 'test-results/jump.png' });
   await expect(page.locator('#water-overlay')).toBeVisible({ timeout: 16000 });
   await page.mouse.up();
-  await page.getByRole('button', { name: /Scheibe einschlagen/ }).click();
+  await expect(page.locator('#break-glass')).toHaveCount(0);
+  await page.mouse.click(180, 300);
   await expect(page.locator('#water-overlay')).toHaveClass(/hit-one/);
-  await page.getByRole('button', { name: /Scheibe einschlagen/ }).click();
+  await expect(page.locator('#glass-count')).toHaveText('1 / 3');
+  await page.mouse.move(1050, 250); await page.mouse.down();
+  await page.mouse.move(1180, 400, { steps: 12 }); await page.mouse.up();
+  await expect(page.locator('#glass-count')).toHaveText('2 / 3');
   await page.screenshot({ path: 'test-results/glass-cracks.png' });
-  await page.getByRole('button', { name: /Scheibe einschlagen/ }).click();
+  await page.mouse.click(230, 650);
   await expect(page.locator('#water-overlay')).toBeHidden();
   await expect(page.locator('#mode')).toHaveText('SCHWIMMEN');
   await page.screenshot({ path: 'test-results/swimming.png' });
@@ -27,6 +31,20 @@ test('Maustaste halten, Rampensprung, Scheibe zerbrechen und zurückschwimmen', 
   await page.keyboard.down('s');
   await expect(page.locator('#mode')).toHaveText('ZU FUSS', { timeout: 5000 });
   await page.keyboard.up('s');
+  // Return to the water and verify the actual hospital flow, not only the pure rules.
+  await page.keyboard.down('w');
+  await expect(page.locator('#mode')).toHaveText('SCHWIMMEN');
+  await page.keyboard.up('w');
+  await page.evaluate(() => {
+    const raf = window.requestAnimationFrame.bind(window); let time = performance.now();
+    window.requestAnimationFrame = callback => raf(() => { time += 40; callback(time); });
+  });
+  await expect(page.locator('#respawn-overlay')).toBeVisible({ timeout: 25000 });
+  await expect(page.locator('#respawn-title')).toHaveText('Du wirst versorgt.');
+  await expect(page.locator('#toast')).toContainText('Krankenhaus', { timeout: 5000 });
+  await expect(page.locator('#mode')).toHaveText('ZU FUSS');
+  await expect(page.locator('#player-health')).toHaveText('100 %');
+  await page.screenshot({ path: 'test-results/hospital.png' });
   expect(errors).toEqual([]);
 });
 test('iPad: Touch-Bewegung und Pause', async ({ browser }) => {

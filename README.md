@@ -1,40 +1,60 @@
-# PLAYROOM
+# City Theft · PLAYROOM
 
-Lokales Spieleportal mit einem eigenständigen GTA-III-inspirierten Low-Poly-Prototyp. Kein GTA-III-Port; die Spielwelt verwendet keine Original-Spielmodelle oder -texturen. Das Menü zeigt zur Titelkennzeichnung das GTA-III-Boxcover (Quell- und Rechtehinweis siehe unten).
+Ein eigenständiges Stadt-Sandbox-Spiel im Browser. Eigener Name, eigene prozedurale Stadt, eigene Modelle und eigenes SVG-Titelbild. Kein GTA- oder Zelda-Port, keine Originalkarte und keine fremden Spielassets.
 
-## Starten
+**Spielen:** https://ninjajavamc.github.io/playroom-game-portal/
 
-Unter Windows `Starten.bat` doppelklicken, anschließend **http://localhost:3000** öffnen. Das Konsolenfenster muss offen bleiben.
+## Lokal starten
 
-Alternativ mit Node.js 20 oder neuer:
+`Starten.bat` doppelklicken und http://localhost:3000 öffnen. Oder mit Node.js 20+:
 
 ```sh
 npm start
 ```
 
-Nicht `index.html` direkt öffnen: JavaScript-Module benötigen den lokalen Webserver. Der Server lauscht nur auf diesem Computer, nicht öffentlich im Internet. Für das Spielen ist kein npm install nötig; Three.js liegt lokal unter `vendor/`. Die optionalen Google-Schriftarten benötigen Internet, ansonsten werden Ersatzschriften verwendet.
+Das Serverfenster offen lassen. `index.html` nicht direkt öffnen, da ES-Module einen Webserver brauchen. Der lokale Server lauscht nur auf diesem Computer. Zum Spielen ist kein npm install nötig; Three.js liegt unter `vendor/`. Nur die optionalen Google-Schriften benötigen Internet.
 
-## Bereits spielbar
+## Aktueller Stand
 
-- Frei begehbare 3D-Stadt mit Gebäudekollisionen, Park und Ufer
-- Vier Autos zum Ein-/Aussteigen und Fahren, Crash-Schäden, verformte Karosserie, Rauch und Totalschaden
-- Drei Polizeistreifen mit Straßen-Navigation, Blaulicht, bis zu drei Fahndungssternen, Flucht und Festnahme
-- 48 Fußgänger, die herumgehen, vor Autos weglaufen und nach Zusammenstößen wieder aufstehen
-- Drei Rampen mit Sprungphysik und Landeschäden
-- Wasser: sinkendes Auto, Scheibe mit Rissen und Splitteranimation, dreimal antippen zum Aussteigen, animiertes Schwimmen und Rückkehr ans Ufer
-- Kostenlose Pannenhilfe mit F, solange keine Fahndung läuft
-- Fünf Kurierziele in wiederholbaren Runden
-- Minikarte, Geschwindigkeitsanzeige und Pause
-- Große Touch-Tasten für Tablet/iPad und kleine Bildschirme; echter Safari-/iPad-Hardwaretest steht noch aus
-- Belohnungen und Auftragsfortschritt werden lokal gespeichert, sofern Browser-Speicher verfügbar ist. Die Position wird nicht über einen Seitenneustart hinweg gespeichert.
+- 626 × 626 Meter große Stadtinsel mit 144 Straßenblöcken, vier Parks und 560 Gebäuden plus Uhrturm; über dreimal die bisherige Landfläche.
+- Unterschiedliche Gebäudehöhen, Fassadentexturen, Schaufenster, Vordächer, Bänke, Bäume und Zebrastreifen.
+- Altstadt im Südwesten: Satteldächer, Dachgauben, Schornsteine, Fachwerkdetails, Rundbogentüren und ein Uhrturm. Andere Gebäude besitzen räumliche Balkone und Eingangsstufen.
+- Acht geparkte Autos und vier auf einer äußeren Straßenrunde fahrende Autos. Autos haben abgerundete Karosserien, Felgen, Spiegel, Stoßfänger, Türdetails und rotierende Räder.
+- Arcade-Fahrmodell mit geglätteter, geschwindigkeitsabhängiger Lenkung, Radstand, Bremsen, Rückwärtsfahrt und Karosserieneigung. Kein realistischer Fahrzeug-/Reifensimulator.
+- Unfälle beschädigen und verformen Fahrzeuge, reduzieren die Höchstgeschwindigkeit und erzeugen bei schweren Schäden Rauch. Fahrzeuge können einen Totalschaden bekommen.
+- Drei Polizeistreifen mit Straßen-Navigation, Fahndung, Flucht und Festnahme.
+- Festnahme: Überführung zur Polizeiwache und bis zu $150 Strafe. Gesundheit null: Versorgung am Krankenhaus, bis zu $100 Behandlungskosten, danach weiter spielbar. Kein negativer Kontostand.
+- 48 gehende und auf Gefahren reagierende Fußgänger.
+- Drei Sprungrampen ohne die früheren auffälligen Rampenschilder.
+- Wasser-Escape: sinkendes Auto, direkte Glas-Interaktion ohne Einschlagen-Knopf, Risse, gezeichnete Wischspuren und Splitteranimation. Danach schwimmen und ans Ufer zurückkehren.
+- Ausdauer beim Schwimmen: bei Erschöpfung sinkt die Gesundheit. Am Krankenhaus lässt sich die Gesundheit mit I auffüllen.
+- Große Stadtkarte mit benannten Vierteln, Polizei, Krankenhaus, Werkstatt und Auftragsziel.
+- Polizeiauftrag: an der Wache starten, Fundtasche am Rathaus abholen und zur Wache bringen. An jedem Ziel I drücken. Belohnung: $600. Die Wache autorisiert dafür das erste Auto. Eine kurze Wartezeit verhindert doppelte sofortige Auszahlungen. Neue Straftaten brechen den laufenden Polizeiauftrag ab.
+- Fünf wiederholbare Kurierziele mit je $250 Belohnung. Geld und abgeschlossene Kurieraufträge werden gespeichert, sofern Browser-Speicher verfügbar ist.
+- Touch-Tasten für Tablet/iPad. Echter Safari-/iPad-Hardwaretest steht noch aus.
 
-Linke Maustaste auf der 3D-Spielwelt gedrückt halten: vorwärtslaufen, fahren oder schwimmen; loslassen stoppt den Vorwärts-Input. Alternativ W / S oder Pfeile hoch / runter: vorwärts und rückwärts. A / D oder Pfeile links / rechts: drehen bzw. lenken. E: bei einem Auto ein-/aussteigen. Leertaste: bremsen. R: Position zur Startstraße zurücksetzen (repariert nicht und entfernt keine Fahndung). F: Pannenhilfe zur blauen Werkstatt, bei Stillstand und ohne Fahndung. Escape: Pause. Auf dem iPad ▲ halten und mit ◀ / ▶ lenken. Im Wasser dreimal auf „Scheibe einschlagen“ tippen, dann zum Ufer schwimmen.
+## Steuerung
 
-## Noch nicht enthalten
+| Eingabe | Aktion |
+| --- | --- |
+| Linke Maustaste auf der Spielwelt halten / W / ▲ | Vorwärtslaufen, fahren oder schwimmen |
+| S / ▼ | Rückwärts |
+| A / D oder ◀ / ▶ | Drehen / lenken |
+| E / Ein-Aus | Bei einem nahen Auto ein-/aussteigen, nicht bei hohem Tempo oder im Sprung |
+| I / Interagieren | Polizeiauftrag annehmen, Fundtasche aufnehmen, Auftrag abgeben, Krankenhaus nutzen |
+| M / Karte | Große Stadtkarte, Spiel pausiert währenddessen |
+| Leertaste / Bremse | Bremsen |
+| F / Pannenhilfe | Bei Stillstand und ohne Fahndung zur Werkstatt versetzen und reparieren |
+| R | Zur Startstraße versetzen; repariert nicht und löscht keine Fahndung |
+| Escape / Pause | Pause |
 
-Minecraft-inspirierte Blockwelt, Multiplayer, Minecraft-Java-Serverkompatibilität und weitere GTA-inspirierte Spiele. Die entsprechenden Karten im Menü sind nur Ankündigungen, keine spielbaren Apps. Als nächster Schritt ist zuerst die Blockwelt vorgesehen. Minecraft-Java-Server erfordern eine gesonderte Protokoll-/Proxy-Anbindung und ggf. offizielle Anmeldung; eine Blockwelt allein ist kein kompatibler Java-Client.
+Im Wasser direkt dreimal auf die Autoscheibe tippen oder drei deutliche Wischbewegungen darauf machen. Alternativ ist das Glas per Tastatur mit Enter bedienbar. Danach mit den normalen Bewegungstasten ans Ufer schwimmen.
 
-Der Stadt-Prototyp enthält noch keinen normalen Autoverkehr, keine Waffen und keine Originalmissionen. „GTA 3“ ist der gewünschte Anzeigename mit sichtbarem Hinweis „Inoffizieller Prototyp“, kein Versprechen eines vollständigen GTA-3-Remakes. Auch Dude Theft Wars wird nicht kopiert. Physik, Polizei und Figuren sind vereinfachte eigene Systeme; es gibt keine Originalkarte oder Original-Spielassets in der 3D-Welt.
+Autodiebstahl, gefährliche Fahrzeugkollisionen, Anfahren von Personen und anhaltendes Rasen erhöhen die Fahndung. Abstand halten und außer Reichweite bleiben, um die Fahndung abzubauen.
+
+## Grenzen der Alpha
+
+Die Stadt und Physik sind weiterhin stilisiert, nicht fotorealistisch. Gebäude haben keine begehbaren Innenräume. Verkehr folgt einer einfachen Runde, Polizeirouten einem Straßengitter. Fußgänger haben keine komplexe Tagesplanung. Keine Waffen, keine vollständige Lebenssimulation und kein Multiplayer. Block Worlds und weitere Karten im Portal sind nur Ankündigungen, keine spielbaren Apps. Position, Gesundheit und laufende Polizeiaufträge werden nicht über einen Seitenneustart hinweg gespeichert.
 
 ## Tests
 
@@ -44,14 +64,10 @@ npm install
 npm run test:browser
 ```
 
-Browser-Tests verwenden installiertes Microsoft Edge über Playwright. Sie prüfen Start, Ein-/Aussteigen, Fahren, Fahndungsanzeige, Pause, Rückkehr zur Bibliothek, Maus-Halten, Rampensprung, Glas-Escape, Schwimmen und emulierte iPad-Touch-Eingaben. Reale iPad-Hardware wurde nicht getestet. `playwright.config.js` lässt sich für andere Browser anpassen.
+Unit-Tests prüfen Kollisionen, Fahndung, Fahrphysik, Rampen, Schäden, Auftragsauszahlung, Speicher und Krankenhaus-/Polizei-Neustarts. Playwright verwendet installiertes Microsoft Edge und prüft das Spiel einschließlich vollständigem Polizeiauftrag, Karte, Wasser-Escape, Maus-Halten, Festnahme und emuliertem iPad-Touch. Echte iPad-Hardware ist nicht getestet.
 
-## GitHub Pages
+## Veröffentlichung
 
-Der Workflow `.github/workflows/pages.yml` veröffentlicht ausschließlich die statischen Spieldateien (keine Tests, node_modules oder lokalen Serverdateien). GitHub Pages in den Repository-Einstellungen auf „GitHub Actions“ setzen; ein Push auf `main` oder ein manueller Workflow-Start baut die Website. GitHub Pages ist Website-Hosting, kein Multiplayer-Server.
+`.github/workflows/pages.yml` veröffentlicht auf GitHub Pages nur Spieldateien und lokale Assets. Ein Push auf `main` aktualisiert dieselbe öffentliche Adresse. GitHub Pages ist Website-Hosting, kein Multiplayer-Server.
 
-## Titelbild
-
-`assets/gta3-cover.jpg`: Grand Theft Auto III, Original-Boxcover. © Rockstar Games / Take-Two Interactive. Quelle: https://en.wikipedia.org/wiki/File:GTA3boxcover.jpg (Datei: https://upload.wikimedia.org/wikipedia/en/b/be/GTA3boxcover.jpg). Das Cover ist nicht frei lizenziert; der Rechtehinweis stellt keine Nutzungserlaubnis dar. Es wird nur zur Kennzeichnung der Titelreferenz im Menü gezeigt und ist nicht Bestandteil der selbst erstellten Spielgrafik. Das Projekt ist kein offizielles Rockstar-Spiel.
-
-Three.js r170: MIT-Lizenz, siehe `vendor/THREE-LICENSE.txt`. Rockstar Games und Mojang sind nicht an diesem Projekt beteiligt.
+Three.js r170: MIT-Lizenz, siehe `vendor/THREE-LICENSE.txt`. Das Projekt ist nicht mit Rockstar Games, Nintendo oder Mojang verbunden.

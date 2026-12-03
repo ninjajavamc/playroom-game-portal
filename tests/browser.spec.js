@@ -4,9 +4,9 @@ test('Bibliothek, 3D-Spiel, Auto, Pause und Rückkehr', async ({ page }) => {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
   await expect(page.locator('h1')).toContainText('Eine andere Welt');
-  await expect(page.getByRole('button', { name: 'GTA 3 – inoffiziellen Prototyp starten' })).toBeVisible();
-  await expect(page.getByAltText('Grand Theft Auto III – Original-Boxcover')).toBeVisible();
-  await expect.poll(() => page.locator('.gta-cover-image').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole('button', { name: 'City Theft starten' })).toBeVisible();
+  await expect(page.getByAltText('City Theft – eigenes Titelbild mit Stadtsilhouette und Auto')).toBeVisible();
+  await expect.poll(() => page.locator('.city-cover-image').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await page.screenshot({ path: 'test-results/library.png', fullPage: true });
   await page.getByRole('button', { name: /Jetzt spielen/ }).click();
   await expect(page.locator('#loading')).toBeHidden();
