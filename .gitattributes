@@ -1,3 +1,4 @@
 # Licensed source/derived model files must retain exact bytes for SHA-256 manifests.
 assets/people/** -text
 assets/vehicle-kit/** -text
+assets/sketchfab/** -text

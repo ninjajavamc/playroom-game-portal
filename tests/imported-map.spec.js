@@ -1,0 +1,6 @@
+import { test,expect } from '@playwright/test';
+test('Echte heruntergeladene City Map: Übersicht, Straßeneinstieg und fahrbares Detailauto',async({page})=>{
+ test.setTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.locator('#imported-map-button').click();
+ const canvas=page.locator('#imported-map>canvas');await expect(canvas).toHaveAttribute('data-imported-map','ready',{timeout:90000});await expect(canvas).toHaveAttribute('data-map-car','ready',{timeout:30000});await expect(canvas).toHaveAttribute('data-map-triangles','1106452');expect(Number(await canvas.getAttribute('data-collision-cells'))).toBeGreaterThan(100);
+ await page.screenshot({path:'test-results/imported-city-overview.png'});await page.locator('#imported-street').click();await page.screenshot({path:'test-results/imported-city-street.png'});await page.keyboard.press('e');await expect(page.locator('#imported-status')).toContainText('Am Steuer');await page.keyboard.down('w');await page.waitForTimeout(1400);await page.keyboard.up('w');await expect(page.locator('#imported-speed')).not.toHaveText('0 km/h');await page.locator('#imported-overview').click();await page.locator('#imported-close').click();await expect(page.locator('#main-menu')).toBeVisible();expect(errors).toEqual([]);
+});

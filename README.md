@@ -1,10 +1,20 @@
-# City Theft — Alpha 0.7
+# City Theft — Alpha 0.8
 
 Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=variety-7
+**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=import-8
 
 ## In diesem Versionsstand
+
+**Neu in 0.8 – echte importierte City Map:** Im Hauptmenü öffnet **„Deine neue Map testen“** jetzt tatsächlich die vom Nutzer heruntergeladene City Map von Pasha. Die Originalstadt wurde aus Collada nach glTF konvertiert: 1.106.452 Dreiecke, 142 Materialbatches, längste Kante etwa 880 m. Eine falsche Höhenbasis der Quelle wurde auf die Straßenhöhe korrigiert. HDR-Licht, Schatten, fotografierte Asphalt-/Gras-/Ziegeloberflächen und reflektierendes Glas verbessern die Darstellung. Die ursprünglichen Fassadentexturen sind teilweise niedrig aufgelöst; das ist keine Zusage fotorealistischer Architektur. Erster Besuch der neuen Map: ungefähr 70–80 MB einschließlich Foto-/Automodellressourcen. Möglichst WLAN verwenden.
+
+Die neue Map ist ein **separater Lauf-/Fahrtest**, noch kein vollständiger Ersatz der bisherigen Spielwelt. Übersicht mit WASD, Rechtsziehen und Mausrad; „Straßenhöhe“ für einen einfachen Ego-Laufmodus. **E** am Car-Concept-Testauto steigt ein/aus, WASD fährt, Leertaste bremst. Eine einmalig vorberechnete Boden-/Wand-Rasterung vermeidet Millionen Dreieckstests pro Frame; konservative Kreis-Fahrzeugkollision, vereinfachte Höhen, keine vollständigen Innenräume, kein Schwimmen oder Sprung-/Schadenssystem in diesem Testgebiet. Aufträge, Polizei, Inventar und das bisherige vollständige Spiel bleiben unter „Spielen“ in der alten Stadt. Keine echte iPad-Hardwareprüfung und keine feste FPS-Zusage.
+
+Das originale **Ramp Car von overheat** ist außerdem als kostenloses fahrbares Modell an der Jump Area der bisherigen Stadt eingefügt, neben dem Sportwagen. Seine Fahrzeugrampe hebt andere Autos noch nicht an. Auf Hoch/Ausgewogen nutzen eigene Limousinen/Kompakt-/Sportwagen wieder Car Concept als bessere Darstellungsreferenz. Nicht alle Transporter, SUVs und Verkehrsmodelle sind dadurch schon realistisch ersetzt.
+
+Quellen, Bearbeitungen und CC-BY-4.0-Lizenzen: `assets/sketchfab/LICENSE.md`, SHA-256-Manifest: `assets/sketchfab/manifest.json`. Build: `scripts/build-city-map.mjs` erwartet die offiziell extrahierte Collada-Quelle und die r170-Three.js-Build-Hilfsdateien im TEMP-Verzeichnis; `scripts/build-ramp-car.py` läuft mit dem vorhandenen Blender, Hintergrundmodus und abgeschalteter Skriptautomatik. Originalarchive bleiben außerhalb des Repositories.
+
+Weiter offen: Optimierung/Einbau des 845-MB-Labors (Pinterest-UI ausschließen), Claude-Rechteklärung/geeigneter kompletter Charakter, Festnahme-/Rettungswagen-Zwischenszenen und Übertragung der Spielsysteme auf die neue Stadt. Private lokale Modellversuche unter `assets/local-only/` werden weder eingecheckt noch über Pages ausgeliefert.
 
 **Neu in 0.7:** Kreuzungen werden vor der Einfahrt reserviert; bei blockierter Ausfahrt wird vor der Kreuzung gewartet. Größerer Abstand zwischen Autos, gemeinsame Kreuzungsfreigabe für Streifen und Verkehr und eine korrigierte Polizeibremse: Autos hinter einer Streife halten sie nicht mehr dauerhaft fest. Eine 150-Sekunden-Kreuzungssimulation prüft dauerhafte Blockaden. Normale kurze Ampelstaus bleiben möglich.
 

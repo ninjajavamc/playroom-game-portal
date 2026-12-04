@@ -1,0 +1,40 @@
+{
+  "models": [
+    {
+      "name": "City Map",
+      "author": "Pasha",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/8a3ad92729da40f7b26a5f6e956a5382",
+      "originalArchiveSHA256": "b9afaf6193cac1d9fa35bd938ec8e98b2b57c3450b0a809365c055b892e7d0ee"
+    },
+    {
+      "name": "Ramp Car",
+      "author": "overheat",
+      "license": "CC-BY-4.0",
+      "source": "https://sketchfab.com/3d-models/224dbe2e7ba44732acbdaca79a2446be",
+      "originalArchiveSHA256": "e181bf411e5e87986165216dd0502efcb710f5f3313dd69424ef0f7c683f32ac"
+    }
+  ],
+  "files": [
+    {
+      "path": "city.glb",
+      "bytes": 61378046,
+      "sha256": "9394f1036265486cf1979adf38b8ad4a152da3b47d3cab03c29b379abeb56da2"
+    },
+    {
+      "path": "city-metadata.json",
+      "bytes": 85,
+      "sha256": "95a74b54eb0759a4a5f7ff0aea04d130ab47520ce850c289680b22d41dce53f1"
+    },
+    {
+      "path": "ramp-car.glb",
+      "bytes": 183852,
+      "sha256": "260fce14ffa96b9413b6f17e8aed0bfdc6ce6747d6ecd46b02a1052fdb4ee7f7"
+    },
+    {
+      "path": "LICENSE.md",
+      "bytes": 1722,
+      "sha256": "e40d60fb3438d811b40a5ad101219c441e4e48c468a2352f9a1c842e19af6b44"
+    }
+  ]
+}

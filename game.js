@@ -33,7 +33,7 @@ import { createAudio } from './audio.js?v=realism-3';
 import { saveScreenshot } from './screenshot.js?v=variety-7';
 import { setupJoystick, touchSteering } from './joystick.js?v=meadow-6';
 import { loadSettings } from './settings.js?v=realism-3';
-import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=variety-7';
+import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=import-8';
 import { addCoastRoad, COAST_POINTS } from './coast-road.js?v=realism-3';
 import { GUN_SHOP, WEAPONS, purchase, loadInventory, gunModel, shootRay } from './weapons.js?v=variety-7';
 
@@ -184,7 +184,7 @@ export function createGame(onQuit) {
   const garage = new THREE.Mesh(new THREE.TorusGeometry(5, .1, 8, 48), mat('#6bd7e8', true));
   garage.rotation.x = Math.PI / 2; garage.position.set(0, .22, -48); scene.add(garage);
   function makeCar(x, z, color, yaw = 0, type = 'sedan') {
-    const specs = { compact: ['Kompaktwagen', 29, 13], sedan: ['Stadtlimousine', 36, 15], sport: ['Sportwagen', 48, 19], van: ['Transporter', 26, 10], suv: ['Geländewagen',32,13] };
+    const specs = { compact: ['Kompaktwagen', 29, 13], sedan: ['Stadtlimousine', 36, 15], sport: ['Sportwagen', 48, 19], van: ['Transporter', 26, 10], suv: ['Geländewagen',32,13],ramp:['Rampenauto · Modelltest',34,13] };
     const spec = specs[type] || specs.sedan;
     const group = new THREE.Group(); group.name = 'vehicle'; group.rotation.order = 'YXZ'; scene.add(group);
     const body = box(2.05, .5, 4.6, 0, .69, 0, color, group); body.geometry = rounded;
@@ -269,6 +269,7 @@ export function createGame(onQuit) {
     }
   }
   const jumpCar=makeCar(JUMP_AREA.x,JUMP_AREA.start.z,'#c79854',0,'sport');jumpCar.authorized=true;jumpCar.playerOwned=true;jumpCar.elevation=.02;jumpCar.mesh.position.y=CAR_GROUND_Y+.02;cars.push(jumpCar);
+  const rampCar=makeCar(JUMP_AREA.x+5,JUMP_AREA.start.z-8,'#565961',0,'ramp');rampCar.authorized=true;rampCar.playerOwned=true;rampCar.elevation=.02;rampCar.mesh.position.y=CAR_GROUND_Y+.02;cars.push(rampCar);
   const hillCar=makeCar(-503,-295,'#647b68',0,'suv');hillCar.authorized=true;hillCar.playerOwned=true;cars.push(hillCar);
   const police = [[-96, -96], [144, -48], [-144, 96]].map(([x, z], i) => {
     const car = makeCar(x, z, '#d9dce2');
