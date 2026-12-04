@@ -1,31 +1,36 @@
 import * as THREE from './vendor/three.module.js';
-import { LIMIT, SHORE, ROADS, DISTRICTS, MISSIONS, blocked, slide, inWater } from './world.js?v=realism-3';
-import { RAMPS, ESCAPE_DISTANCE, ARREST_SECONDS, CAR_GROUND_Y, driveVehicle, resetAir, damageVehicle, newLawState, reportCrime, updateLaw, nearestRoad, nextPoliceNode, updateJump } from './systems.js?v=bugfix-5';
+import { LIMIT, SHORE, ROADS, DISTRICTS, MISSIONS, blocked, slide, inWater } from './world.js?v=meadow-6';
+import { RAMPS, ESCAPE_DISTANCE, ARREST_SECONDS, CAR_GROUND_Y, driveVehicle, resetAir, damageVehicle, newLawState, reportCrime, updateLaw, nearestRoad, nextPoliceNode, updateJump } from './systems.js?v=meadow-6';
 import { attachOrbitCamera } from './orbit-camera.js?v=bugfix-5';
-import { createNavigation } from './navigation.js?v=bugfix-5';
-import { isLocalDeveloper } from './developer-access.js?v=bugfix-5';
+import { createNavigation } from './navigation.js?v=meadow-6';
+import { isLocalDeveloper, isLocalHost } from './developer-access.js?v=meadow-6';
+import { charVehicle } from './wreck.js?v=meadow-6';
+import { shouldSwim } from './water-state.js?v=meadow-6';
+import { createFoliage, addMeadows, JUMP_AREA } from './landscape.js?v=meadow-6';
+import { attachCommandChat } from './command-chat.js?v=meadow-6';
+import { attachInventory } from './inventory-panel.js?v=meadow-6';
 import { bindVehicleAttachments, updateVehicleAttachments, stuntReward } from './vehicle-presentation.js?v=bugfix-5';
 import { applyBlast } from './explosion.js?v=bugfix-5';
 
-import { addCityDetails, roundedGeometry } from './city-details.js?v=bugfix-5';
+import { addCityDetails, roundedGeometry } from './city-details.js?v=meadow-6';
 import { POLICE_DESK, EVIDENCE, questGoal, questInfo, interactPolice, loadProgress } from './quests.js?v=realism-3';
 import { HOSPITAL, hurt, updateVitals, respawnData } from './life.js';
 import { attachGlassInput } from './glass-input.js?v=realism-3';
 import { addArchitecture } from './architecture.js?v=realism-3';
-import { setupRealism, clipCamera } from './realism.js?v=bugfix-5';
-import { spatialIndex, moveWalker, jumpWalker, moveVehicle, terrainHeight, touchesCar, carCollider, BODY_HEIGHT } from './collision.js?v=bugfix-5';
-import { createCharacter, animateCharacter } from './character.js?v=bugfix-5';
+import { setupRealism, clipCamera } from './realism.js?v=meadow-6';
+import { spatialIndex, moveWalker, jumpWalker, moveVehicle, terrainHeight, touchesCar, carCollider, BODY_HEIGHT, vehicleGroundHeight } from './collision.js?v=meadow-6';
+import { createCharacter, animateCharacter, styleCharacter } from './character.js?v=meadow-6';
 import { createProps } from './props.js?v=realism-3';
-import { createTraffic } from './traffic.js?v=bugfix-5';
-import { createOfficers } from './police.js?v=bugfix-5';
-import { createEffects } from './effects.js?v=bugfix-5';
+import { createTraffic } from './traffic.js?v=meadow-6';
+import { createOfficers } from './police.js?v=meadow-6';
+import { createEffects } from './effects.js?v=meadow-6';
 import { createAudio } from './audio.js?v=realism-3';
-import { saveScreenshot } from './screenshot.js?v=bugfix-5';
-import { setupJoystick } from './joystick.js?v=realism-3';
+import { saveScreenshot } from './screenshot.js?v=meadow-6';
+import { setupJoystick, touchSteering } from './joystick.js?v=meadow-6';
 import { loadSettings } from './settings.js?v=realism-3';
-import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=bugfix-5';
+import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=meadow-6';
 import { addCoastRoad, COAST_POINTS } from './coast-road.js?v=realism-3';
-import { GUN_SHOP, WEAPONS, purchase, loadInventory, gunModel, shootRay } from './weapons.js?v=realism-3';
+import { GUN_SHOP, WEAPONS, purchase, loadInventory, gunModel, shootRay } from './weapons.js?v=meadow-6';
 
 const $ = selector => document.querySelector(selector);
 export function createGame(onQuit) {
@@ -57,7 +62,8 @@ export function createGame(onQuit) {
     return mesh;
   }
   const props = createProps(scene, box), sound = createAudio(), effects = createEffects(scene);
-  const sea = box(1100, .4, 1100, 0, -1.2, 0, '#35516b');
+  const foliage = createFoliage(scene);
+  const sea = box(LIMIT*8, .4, LIMIT*8, 0, -1.2, 0, '#35516b');
   const waterRings = new THREE.Group(); scene.add(waterRings);
   for (let i = 0; i < 3; i++) {
     const ripple = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 4, 32), new THREE.MeshBasicMaterial({ color: '#b3e8ec', transparent: true, opacity: .4 }));
@@ -107,8 +113,7 @@ export function createGame(onQuit) {
       for (let i = 0; i < 10; i++) {
         const tx = x + (random() - .5) * 25, tz = z + (random() - .5) * 25;
         box(.6, 3, .6, tx, 2, tz, '#655c49');
-        const tree = new THREE.Mesh(new THREE.SphereGeometry(2.6, 10, 8), mat('#3c604b'));
-        tree.position.set(tx, 5, tz); scene.add(tree);
+        foliage.tree(tx,5,tz,2.4,2.8,2.4);
       }
       continue;
     }
@@ -141,7 +146,8 @@ export function createGame(onQuit) {
   const traffic = createTraffic(scene, box);
   // Waterfront warehouses and shipping containers.
   for (let z = 60; z < 260; z += 20) box(8, 3, 11, SHORE - 12, 1.5, z, z % 40 ? '#a26358' : '#567c82');
-  addCityDetails(scene, box, mat, centers, SHORE, buildings, staticColliders);
+  addCityDetails(scene, box, mat, centers, SHORE, buildings, staticColliders, foliage);
+  addMeadows(scene,box,mat,staticColliders,foliage,SHORE);foliage.finish();
   addArchitecture(scene, box, mat, buildings, obstacles);
   batching = false;
   for (const [material, matrices] of staticBatches) {
@@ -163,7 +169,7 @@ export function createGame(onQuit) {
     ], 3));
     geometry.computeVertexNormals();
     const wedge = new THREE.Mesh(geometry, mat('#9c978b'));
-    wedge.position.set(ramp.x, .18, ramp.z); wedge.rotation.y = ramp.yaw; scene.add(wedge);
+    wedge.position.set(ramp.x, .13+(ramp.base||0), ramp.z); wedge.rotation.y = ramp.yaw; scene.add(wedge);
     // No warning boards or floating ramp signs.
   }
   const garage = new THREE.Mesh(new THREE.TorusGeometry(5, .1, 8, 48), mat('#6bd7e8', true));
@@ -252,6 +258,7 @@ export function createGame(onQuit) {
       car.traffic={route,index:(edge+1)%4};car.hasDriver=true;car.mesh.userData.traffic=true;cars.push(car);
     }
   }
+  const jumpCar=makeCar(JUMP_AREA.x,JUMP_AREA.start.z,'#c79854',0,'sport');jumpCar.authorized=true;jumpCar.playerOwned=true;jumpCar.elevation=.02;jumpCar.mesh.position.y=CAR_GROUND_Y+.02;cars.push(jumpCar);
   const police = [[-96, -96], [144, -48], [-144, 96]].map(([x, z], i) => {
     const car = makeCar(x, z, '#d9dce2');
     box(2.12, .48, 1.8, 0, .83, 0, '#263546', car.mesh);
@@ -271,7 +278,7 @@ export function createGame(onQuit) {
     // A few people start close to the player's street.
     if (i < 4) route.splice(0, 4, [6, 6], [6, 42], [42, 42], [42, 6]);
     const mesh = civilianTemplate.clone(); mesh.name = `civilian-${i}`; scene.add(mesh);
-    mesh.children[0].material = mat(['#a87869', '#789287', '#9385ae', '#c4ae79'][i % 4]);
+    styleCharacter(mesh,{shirt:['#896b5b','#657f76','#726c8c','#9e9271'][i%4],skin:['#c49b81','#a97858','#79513b','#d5b29a'][i%4],hair:['#443c35','#272a2c','#6a4b35','#867261'][i%4]});
     const index = i % 4, p = route[index], next = route[(index + 1) % 4], t = random();
     mesh.position.set(p[0] + (next[0] - p[0]) * t, .18, p[1] + (next[1] - p[1]) * t);
     pedestrians.push({ mesh, route, index: (index + 1) % 4, speed: 1.1 + random() * .8, down: 0, health: 100, phase: random() * 6, walker: { position: mesh.position, elevation: 0, vy: 0 } });
@@ -296,6 +303,7 @@ export function createGame(onQuit) {
   const vitals = { health: 100, oxygen: 100 };
   const developer = { enabled: isLocalDeveloper(location.href), flying: false, god: isLocalDeveloper(location.href), speed: 30 };
   let developerPhone = null, developerRequested = false, developerPhoneOpen = false, measuredPlayerSpeed = 0, dispatchTimer = 0;
+  let developerTeleport = null, chatOpen = false, inventoryOpen = false;
   const hurtPlayer = amount => { if (!developer.god) hurt(vitals, amount); };
   let respawning = null, respawnTimer = 0;
   const law = newLawState();
@@ -322,8 +330,24 @@ export function createGame(onQuit) {
   visuals.prepareScene();
   const keys = new Set();
   const look = new THREE.Vector3(), desired = new THREE.Vector3(), cameraAnchor = new THREE.Vector3();
-  const orbit = attachOrbitCamera(renderer.domElement, () => running && !paused && !mapOpen && !shopOpen && !developerPhoneOpen && !respawning && !waterEscape);
+  const orbit = attachOrbitCamera(renderer.domElement, () => running && !paused && !mapOpen && !shopOpen && !developerPhoneOpen && !chatOpen && !inventoryOpen && !respawning && !waterEscape);
   const navigation = createNavigation(scene, $('#city-map'), () => driving ? driving.mesh.position : person.position, () => obstacles, () => { if(mapOpen)drawMap(driving ? driving.mesh.position : person.position,$('#city-map').getContext('2d'),true); }, () => ({extent:(LIMIT+8)/mapZoom,x:mapCentre.x,z:mapCentre.z}));
+  function pauseForPanel(value){keys.clear();mouseForward=false;joystick.reset();orbit.stop();if(value)sound.stop();}
+  const inventoryPanel=attachInventory(()=>inventory,id=>{inventory.equipped=id;saveInventory();},value=>{inventoryOpen=value;pauseForPanel(value);},WEAPONS);
+  const commandChat=attachCommandChat(value=>{chatOpen=value;pauseForPanel(value);},async text=>{
+    const command=text.trim().toLowerCase();
+    if(['/dev','/developer','dev','developer'].includes(command)){
+      if(!isLocalHost(location.href))return 'Entwickler-Modus ist nur lokal verfügbar. Starte Developer.bat auf deinem PC; hier gibt es keinen sicheren Online-Owner-Login.';
+      const url=new URL(location.href);url.searchParams.set('dev','1');history.replaceState(null,'',url);developer.enabled=true;developer.god=true;
+      await setupDeveloper();if(!developerPhone)return 'Entwickler-Handy lädt noch. Bitte kurz erneut /dev eingeben.';
+      commandChat.close();developerPhone.open();return 'Entwickler-Handy geöffnet.';
+    }
+    if(command==='/map'){commandChat.close();toggleMap(true);return;}
+    if(command==='/inventory'){commandChat.close();inventoryPanel.open();return;}
+    if(command==='/jump'){navigation.setWaypoint(JUMP_AREA.start);commandChat.close();if(developer.enabled&&developerTeleport)developerTeleport(JUMP_AREA.start);return 'Jump Area als Ziel markiert. Der Sportwagen steht an der langen Anfahrt.';}
+    if(command==='/help')return 'T / Enter: Chat · /dev: lokales Entwickler-Handy · /jump: Jump Area · /map: Karte · /inventory oder B: Inventar.';
+    return 'Unbekannter Befehl. /help zeigt die verfügbaren Befehle.';
+  });
   function updateMission() {
     const active = quest.stage !== 'idle';
     evidenceBag.visible = quest.stage === 'pickup' && (quest.jobIndex || 0) < 2;
@@ -388,17 +412,18 @@ export function createGame(onQuit) {
     if (!developer.enabled || developerRequested) return;
     developerRequested = true;
     try {
-      const { createDeveloperPhone } = await import('./developer-tools.js?v=bugfix-5');
+      const { createDeveloperPhone } = await import('./developer-tools.js?v=meadow-6');
       const teleport = point => {
         if (driving) driving.speed = 0;
         driving = null; waterEscape = null; swimming = false; person.visible = true;
         $('#water-overlay').hidden = true;
         let x=THREE.MathUtils.clamp(point.x,-SHORE+8,SHORE-8), z=THREE.MathUtils.clamp(point.z,-SHORE+8,SHORE-8);
-        if(blocked(x,z,.4,obstacles,.14,2)) { if(Math.abs(x-nearestRoad(x))<Math.abs(z-nearestRoad(z)))x=nearestRoad(x);else z=nearestRoad(z); }
+        if(blocked(x,z,.4,obstacles,.14+terrainHeight(x,z,obstacles),BODY_HEIGHT)) { if(Math.abs(x-nearestRoad(x))<Math.abs(z-nearestRoad(z)))x=nearestRoad(x);else z=nearestRoad(z); }
         const floor=terrainHeight(x,z,obstacles);person.position.set(x,.18+floor,z);
         Object.assign(walker,{elevation:floor,vy:0,airborne:false});person.rotation.set(0,yaw,0);
         camera.position.set(x-6,.18+floor+4,z-6);return 'Zum Ziel versetzt.';
       };
+      developerTeleport = teleport;
       const wreck = quick => {
         const p=driving?driving.mesh.position:person.position,car=driving||cars.filter(c=>!c.submerged&&c.mesh.position.distanceTo(p)<20).sort((a,b)=>a.mesh.position.distanceTo(p)-b.mesh.position.distanceTo(p))[0];
         if(!car)return 'Kein Auto in 20 m Nähe. Erst ein Testauto spawnen.';
@@ -421,7 +446,7 @@ export function createGame(onQuit) {
           if(cars.filter(c=>c.developerSpawn).length>=12)return 'Maximal 12 zusätzliche Testautos pro Sitzung.';
           const p=driving?driving.mesh.position:person.position,heading=cameraHeading+orbit.state.yaw,candidates=[];
           for(const d of [8,12,16]){const x=p.x+Math.sin(heading)*d,z=p.z+Math.cos(heading)*d;candidates.push({x,z},{x:nearestRoad(x),z},{x,z:nearestRoad(z)});}
-          const point=candidates.find(q=>(q.x-p.x)*Math.sin(heading)+(q.z-p.z)*Math.cos(heading)>4&&!inWater(q.x,q.z)&&!blocked(q.x,q.z,2.6,obstacles,.14,2)&&allCars.every(c=>Math.hypot(c.mesh.position.x-q.x,c.mesh.position.z-q.z)>6));
+          const point=candidates.find(q=>(q.x-p.x)*Math.sin(heading)+(q.z-p.z)*Math.cos(heading)>4&&!inWater(q.x,q.z)&&!blocked(q.x,q.z,2.6,obstacles,.14+terrainHeight(q.x,q.z,obstacles),2)&&allCars.every(c=>Math.hypot(c.mesh.position.x-q.x,c.mesh.position.z-q.z)>6));
           if(!point)return 'Vor dir ist kein freier Stellplatz. Etwas weiter zur Straße gehen.';
           const car=makeCar(point.x,point.z,'#779eaa',heading,type);car.authorized=true;car.playerOwned=true;car.developerSpawn=true;cars.push(car);allCars.push(car);visuals.prepareScene();
           if(settings.quality!=='low'&&['sport','sedan'].includes(type))upgradeDetailedCars([car],renderer.domElement);
@@ -511,6 +536,7 @@ export function createGame(onQuit) {
     if (!running || paused || mapOpen || waterEscape || respawning || recoveryCooldown > 0) return;
     const car = driving || cars.find(c => c.health < 100 && c.mesh.position.distanceTo(person.position) < 7);
     if (!car) return toast('Pannenhilfe: Geh zu einem beschädigten Auto.');
+    if(car.exploded)return toast('Ausgebranntes Wrack: nicht mehr fahrbereit. Nimm ein anderes Auto oder besuche das Autohaus.');
     if (law.heat) return toast('Während einer Fahndung kommt keine Pannenhilfe. Erst die Polizei abschütteln!');
     if (Math.abs(car.speed) > 1 || car.airborne) return toast('Halte für die Pannenhilfe zuerst an.');
     const freeZ = [-48, -60, -72, -84].find(z => allCars.every(other => other === car || Math.hypot(other.mesh.position.x, other.mesh.position.z - z) > 6));
@@ -552,7 +578,8 @@ export function createGame(onQuit) {
       if (!car) return toast('Geh näher an ein Auto heran und drücke E.');
       if (Math.abs(car.speed) > 3) return toast('Das Auto ist zu schnell zum Einsteigen. Warte, bis es anhält.');
       if (car.submerged) return toast('Das Auto liegt unter Wasser. Schwimme erst ans Ufer.');
-      if (car.health <= 0) return toast('Dieses Auto hat einen Totalschaden. F: Pannenhilfe');
+      if (car.exploded) return toast('Dieses Auto ist ein ausgebranntes, fahruntüchtiges Wrack.');
+      if (car.health <= 0) return toast('Dieses Auto hat einen Totalschaden. F: Pannenhilfe vor der Explosion');
       swimming = false; person.rotation.x = 0;
       if (car.hasDriver) {
         const mesh = civilianTemplate.clone(); mesh.position.copy(car.mesh.position); mesh.position.x += 3; scene.add(mesh);
@@ -583,7 +610,9 @@ export function createGame(onQuit) {
     if (!running) return;
     sound.unlock();
     const key = keyName(event.key);
-    if (shopOpen || developerPhoneOpen) return;
+    if(shopOpen&&!$('#shop-dialog').open)shopOpen=false;
+    if(inventoryOpen&&!$('#inventory-dialog').open)inventoryOpen=false;
+    if (shopOpen || developerPhoneOpen || chatOpen || inventoryOpen || event.ctrlKey || event.metaKey) return;
     if (key === 'q') { aiming = !aiming; return; }
     if (key === 'j' && !event.repeat) { attack(); return; }
     if ((key === '1' || key === '2') && !event.repeat) { const type = key === '1' ? 'pistol' : 'carbine'; if (inventory.owned[type]) { inventory.equipped = type; saveInventory(); } return; }
@@ -595,6 +624,8 @@ export function createGame(onQuit) {
     if ((waterEscape || respawning) && key !== 'escape') return;
     if (key === 'm') { toggleMap(); return; }
     if (mapOpen) { if (key === 'escape') toggleMap(false); return; }
+    if(key==='t'||key==='enter'){event.preventDefault();commandChat.open();return;}
+    if(key==='b'){event.preventDefault();inventoryPanel.open();return;}
     if (key === 'escape') pause(!paused);
     else if (key === 'e') enterExit();
     else if (key === 'r') reset();
@@ -606,7 +637,7 @@ export function createGame(onQuit) {
   function capture() { if (running) { saveScreenshot(renderer, scene, camera, driving ? driving.mesh.position : person.position); } }
   $('#shot-button').onclick = capture;
   function attack() {
-    if (!running || paused || mapOpen || developerPhoneOpen || respawning || waterEscape || driving || swimming || punchTime > 0) return;
+    if (!running || paused || mapOpen || developerPhoneOpen || chatOpen || inventoryOpen || respawning || waterEscape || driving || swimming || punchTime > 0) return;
     sound.unlock();
     const type = inventory.equipped;
     if (type && inventory.owned[type]) {
@@ -630,8 +661,9 @@ export function createGame(onQuit) {
   $('#touch-aim').onclick = () => { aiming = !aiming; };
   $('#weapon-switch').onclick = () => { const owned = Object.keys(WEAPONS).filter(type => inventory.owned[type]); if (owned.length) { inventory.equipped = owned[(owned.indexOf(inventory.equipped) + 1) % owned.length]; saveInventory(); } };
   renderer.domElement.addEventListener('pointerdown', e => {
+    if(chatOpen){commandChat.close();return;}
     if (e.button !== 0 || !running || paused || mapOpen || developerPhoneOpen || waterEscape || respawning) return;
-    e.preventDefault(); sound.unlock(); if (driving) mouseForward = true; else attack(); renderer.domElement.setPointerCapture(e.pointerId);
+    e.preventDefault(); sound.unlock(); if (driving || swimming) mouseForward = true; else attack(); renderer.domElement.setPointerCapture(e.pointerId);
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) renderer.domElement.addEventListener(event, () => { mouseForward = false; });
   window.addEventListener('blur', () => { if (running) pause(true); });
@@ -652,7 +684,9 @@ export function createGame(onQuit) {
     map.setTransform(map.canvas.width / 180, 0, 0, map.canvas.height / 180, 0, 0);
     const scale = 180 / ((large ? (LIMIT+8)/mapZoom : 105) * 2), cx = v => 90 + (v - (large ? mapCentre.x : pos.x)) * scale, cz = v => 90 + (v - (large ? mapCentre.z : pos.z)) * scale;
     map.fillStyle = '#294956'; map.fillRect(0, 0, 180, 180);
-    map.fillStyle = '#25343a'; map.fillRect(cx(-SHORE), cz(-SHORE), SHORE * 2 * scale, SHORE * 2 * scale);
+    map.fillStyle = '#41604a'; map.fillRect(cx(-SHORE), cz(-SHORE), SHORE * 2 * scale, SHORE * 2 * scale);
+    map.fillStyle = '#25343a';map.fillRect(cx(-397),cz(-397),794*scale,794*scale);
+    map.fillStyle='#849191';map.fillRect(cx(JUMP_AREA.x-9),cz(-540),18*scale,1000*scale);
     map.strokeStyle = '#63757d'; map.lineWidth = 11 * scale;
     for (const r of ROADS) {
       map.beginPath(); map.moveTo(cx(r), cz(-SHORE + 4)); map.lineTo(cx(r), cz(SHORE - 4)); map.stroke();
@@ -681,7 +715,7 @@ export function createGame(onQuit) {
     if (!running) return;
     frame = requestAnimationFrame(animate);
     const dt = Math.min((now - last) / 1000, .08); last = now;
-    if (paused || mapOpen || shopOpen || developerPhoneOpen) { if(developerPhoneOpen)renderer.render(scene,camera); return; }
+    if (paused || mapOpen || shopOpen || developerPhoneOpen || chatOpen || inventoryOpen) { if(developerPhoneOpen||chatOpen||inventoryOpen)renderer.render(scene,camera); return; }
     if (respawning) {
       respawnTimer += dt;
       if (respawnTimer > 2) finishRespawn();
@@ -725,8 +759,7 @@ export function createGame(onQuit) {
       if (car.health <= 0 && !car.submerged && !car.exploded) {
         car.wreckTimer = (car.wreckTimer || 0) + dt;
         if (car.wreckTimer >= 8) {
-          car.exploded = true; effects.explode(car.mesh.position); sound.effect('explosion'); car.body.material.color.set('#20272a');
-          car.highDetail?.traverse(o => { if (o.isMesh && o.material?.color) o.material.color.multiplyScalar(.2); });
+          car.exploded = true; effects.explode(car.mesh.position); sound.effect('explosion'); charVehicle(car);
           const player = driving ? driving.mesh.position : person.position;
           applyBlast(car,car.mesh.position,allCars,[...pedestrians,...officers.officers],player,hurtPlayer,(other,amount)=>dentVehicle(other,4+amount/2.8));
           if(player.distanceTo(car.mesh.position)<30)cameraShake=Math.max(cameraShake,.12);
@@ -738,7 +771,7 @@ export function createGame(onQuit) {
       }
     }
     const throttle = stick.active ? -stick.y : Number(keys.has('w') || mouseForward) - Number(keys.has('s'));
-    const turn = stick.active ? -stick.x : Number(keys.has('a')) - Number(keys.has('d'));
+    const turn = stick.active ? (driving ? touchSteering(-stick.x,driving.speed) : -stick.x) : Number(keys.has('a')) - Number(keys.has('d'));
     if (stick.started) { stickHeading = cameraHeading + orbit.state.yaw; stick.started = false; }
     if(!driving&&!developer.flying&&aiming&&inventory.equipped){yaw+=orbit.state.yaw;cameraHeading=yaw;orbit.state.yaw=0;}
     const target = driving ? driving.mesh.position : person.position;
@@ -756,7 +789,7 @@ export function createGame(onQuit) {
       const hit = moveVehicle(driving, dx, dz, obstacles, allCars);
       if (hit) { if (!driving.wasBlocked) impact(driving, Math.abs(velocity)); driving.speed *= .25; if (driving.airborne) { driving.flightX *= -.15; driving.flightZ *= -.15; } }
       driving.wasBlocked = hit;
-      driving.groundSurface = terrainHeight(target.x, target.z, obstacles);
+      driving.groundSurface = vehicleGroundHeight(driving, obstacles);
       const landing = updateJump(driving, dt, { pitch: Number(keys.has('w')) - Number(keys.has('s')), roll: turn });
       if (!driving.airborne && !driving.overturned) driving.pivot.rotation.x += driving.suspensionPitch;
       if (landing > 0) {
@@ -768,7 +801,7 @@ export function createGame(onQuit) {
           toast(`Saubere Reifenlandung · kein Schaden${reward ? ` · + $${reward}` : ''}`);
         }
       }
-      if (inWater(target.x, target.z) && driving.elevation < .8) {
+      if (inWater(target.x, target.z) && driving.mesh.position.y < -.9) {
         beginWaterEscape(driving); renderer.render(scene, camera); return;
       }
       // No automatic wanted level for speeding or metal-only crashes.
@@ -783,17 +816,17 @@ export function createGame(onQuit) {
       animateCharacter(person,{time:simTime,airborne:true});
     } else {
       let amount = throttle;
-      if (stick.active && Math.hypot(stick.x, stick.y) > .08) { yaw = stickHeading + Math.atan2(-stick.x, -stick.y); amount = Math.min(1, Math.hypot(stick.x, stick.y)); }
+      if (stick.active && Math.hypot(stick.x, stick.y) > .08) { const wantedYaw=stickHeading+Math.atan2(-stick.x,-stick.y),delta=Math.atan2(Math.sin(wantedYaw-yaw),Math.cos(wantedYaw-yaw));yaw+=THREE.MathUtils.clamp(delta,-3.4*dt,3.4*dt);amount=Math.min(1,Math.hypot(stick.x,stick.y)); }
       else yaw += turn * 2.8 * dt;
       person.rotation.y = yaw;
       const moveSpeed = swimming ? 3.8 : stick.active || sprint || keys.has('shift') ? 6.5 : 3.8;
       const dx = Math.sin(yaw) * amount * moveSpeed * dt, dz = Math.cos(yaw) * amount * moveSpeed * dt;
       if (swimming) { slide(target, dx, dz, .32, obstacles); Object.assign(walker, { elevation: 0, vy: 0, airborne: false }); }
-      else { const moved = moveWalker(walker, dx, dz, dt, obstacles, allCars); if (moved.impact > 8) hurtPlayer((moved.impact - 8) * 3); }
-      const wasSwimming = swimming; swimming = inWater(target.x, target.z);
-      if (wasSwimming && !swimming) { toast('Wieder an Land!'); walker.elevation = 0; }
+      else { const moved = moveWalker(walker, dx, dz, dt, obstacles, allCars); if (moved.impact > 8 && !inWater(target.x,target.z)) hurtPlayer((moved.impact - 8) * 3); }
+      const wasSwimming = swimming; swimming = shouldSwim(target,swimming);
+      if (wasSwimming && !swimming) { toast('Wieder an Land!');const floor=terrainHeight(target.x,target.z,obstacles);Object.assign(walker,{elevation:floor,vy:0,airborne:false});target.y=.18+floor; }
       person.rotation.x = swimming ? Math.PI / 2 : 0;
-      if (swimming) target.y = -.7 + Math.sin(simTime * 4) * .1;
+      if (swimming) { target.y = -.7 + Math.sin(simTime * 4) * .1;Object.assign(walker,{elevation:0,vy:0,airborne:false}); }
       measuredPlayerSpeed=Math.hypot(target.x-startX,target.z-startZ)/Math.max(dt,.001);
       walkTime += dt * (measuredPlayerSpeed > .1 ? measuredPlayerSpeed / 3.8 : 1);
       animateCharacter(person, { time: walkTime, moving: measuredPlayerSpeed > .1, swimming, airborne: walker.airborne, aiming: !!inventory.equipped });
@@ -919,7 +952,7 @@ export function createGame(onQuit) {
       $('#touch-aim').hidden = !inventory.equipped || !!driving;
       $('#weapon-name').textContent = inventory.equipped ? WEAPONS[inventory.equipped].name : '';
       $('#weapon-ammo').textContent = inventory.ammo[inventory.equipped] || 0;
-      $('#car-name').textContent = driving ? driving.health <= 0 && !driving.exploded ? `Brand: ${Math.max(0, 8 - (driving.wreckTimer || 0)).toFixed(1)} s – aussteigen!` : `${driving.playerOwned?'Dein ':''}${driving.carName}` : '';
+      $('#car-name').textContent = driving ? driving.health <= 0 && !driving.exploded ? `Brand: ${Math.max(0, 8 - (driving.wreckTimer || 0)).toFixed(1)} s – aussteigen!` : driving.exploded?'VERKOHLTES WRACK':`${driving.playerOwned?'Dein ':''}${driving.carName}` : '';
       $('#stunt-panel').hidden = !driving?.airborne;
       $('#stunt-rotation').textContent = driving ? `${Math.floor((driving.airPitchTravel || 0) / (Math.PI * 2))} SALTOS · ${Math.floor((driving.airRollTravel || 0) / (Math.PI * 2))} ROLLEN` : '';
       $('#stunt-height').textContent = `${(driving?.elevation || 0).toFixed(1)} m`;
@@ -957,6 +990,6 @@ export function createGame(onQuit) {
       if (waterEscape) { $('#water-overlay').hidden = false; $('#glass-input').focus(); }
       frame = requestAnimationFrame(animate);
     },
-    stop() { running = false; developerPhone?.hide(); orbit.stop(); sound.stop(); joystick.reset(); keys.clear(); mouseForward = false; cancelAnimationFrame(frame); $('#toast').classList.remove('visible'); },
+    stop() { running = false; commandChat.close();developerPhone?.hide(); orbit.stop(); sound.stop(); joystick.reset(); keys.clear(); mouseForward = false; cancelAnimationFrame(frame); $('#toast').classList.remove('visible'); },
   };
 }

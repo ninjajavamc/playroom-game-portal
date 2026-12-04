@@ -1,5 +1,5 @@
-export const LIMIT = 456;
-export const SHORE = 409;
+export const LIMIT = 648;
+export const SHORE = 601;
 export function inWater(x, z) { return Math.abs(x) > SHORE || Math.abs(z) > SHORE; }
 export const ROADS = Array.from({ length: 17 }, (_, i) => (i - 8) * 48);
 export const DISTRICTS = [
@@ -8,6 +8,8 @@ export const DISTRICTS = [
   { name: 'Nordviertel', x: 0, z: -270 },
   { name: 'Hafen', x: 350, z: 190 },
   { name: 'Westpark', x: -250, z: -145 },
+  { name: 'Wiesen', x: -485, z: -100 },
+  { name: 'Jump Area', x: 480, z: -350 },
 ];
 export const MISSIONS = [
   { name: 'Ab zum Hafen', x: 288, z: 96, text: 'Am Bordstein steht ein Auto. Steig mit E ein und erreiche den goldenen Ring.' },

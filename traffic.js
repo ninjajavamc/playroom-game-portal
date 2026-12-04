@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import { ROADS } from './world.js?v=realism-3';
-import { moveVehicle } from './collision.js?v=bugfix-5';
+import { ROADS } from './world.js?v=meadow-6';
+import { moveVehicle } from './collision.js?v=meadow-6';
 export function controlledSignal(x, z) {
   return Math.abs(x) <= 288 && Math.abs(z) <= 288 && ([-240,240,-144,144,0].includes(x) || [-240,240,-144,144,0].includes(z));
 }

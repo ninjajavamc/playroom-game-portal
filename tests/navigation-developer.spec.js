@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { inspectScene } from './helpers.js';
+import { LIMIT } from '../world.js';
 async function start(page,developer=false) {
   await page.goto(developer?'/?dev=1':'/');await page.getByRole('button',{name:/Jetzt spielen/}).click();
   await expect(page.locator('#loading')).toBeHidden();
@@ -29,7 +30,7 @@ test('Mauskamera, echte Sprintgeschwindigkeit, klarere Karte und anklickbares St
   const player=await actorPosition(page);expect(Math.abs(player.x)).toBeLessThan(.01);expect(Math.abs(player.z+70)).toBeLessThan(.01);
   await page.keyboard.press('m');await page.getByRole('button',{name:'Karte vergrößern'}).click();
   const rect=await page.locator('#city-map').boundingBox();
-  await page.locator('#city-map').click({position:{x:rect.width*(.5+48/464),y:rect.height*(.5+22/464)}});
+  await page.locator('#city-map').click({position:{x:rect.width*(.5+48/(LIMIT+8)),y:rect.height*(.5+22/(LIMIT+8))}});
   await page.screenshot({path:'test-results/navigation-map.png'});
   await page.getByRole('button',{name:/Schließen/}).click();await expect(page.locator('#navigation-panel')).toBeVisible();
   const distance=parseInt(await page.locator('#navigation-distance').innerText());expect(distance).toBeGreaterThan(60);expect(distance).toBeLessThan(80);

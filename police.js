@@ -1,10 +1,10 @@
 import * as THREE from './vendor/three.module.js';
-import { moveWalker, clearSight, footPath } from './collision.js?v=bugfix-5';
-import { animateCharacter } from './character.js?v=bugfix-5';
-import { gunModel } from './weapons.js?v=realism-3';
+import { moveWalker, clearSight, footPath } from './collision.js?v=meadow-6';
+import { animateCharacter, styleCharacter } from './character.js?v=meadow-6';
+import { gunModel } from './weapons.js?v=meadow-6';
 export function createOfficers(scene, police, template, material, effects, damagePlayer, damageCar, onShot = () => {}) {
   const officers = police.map((car, index) => {
-    const mesh = template.clone(); mesh.name = `police-officer-${index}`; mesh.visible = false; mesh.children[0].material = material('#23435b'); scene.add(mesh);
+    const mesh = template.clone(); mesh.name = `police-officer-${index}`; mesh.visible = false; styleCharacter(mesh,{shirt:'#23435b',pants:'#263546'}); scene.add(mesh);
     const gun = gunModel('carbine'); gun.position.set(.28, 1.12, .5); mesh.add(gun);
     const officer = { mesh, car, out: false, health: 100, down: 0, shot: 0, route: [], repath: 0, walker: { position: mesh.position, elevation: 0, vy: 0 }, time: 0 };
     car.officer = officer; return officer;

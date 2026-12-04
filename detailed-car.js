@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { charVehicle, restoreBurntMaterials } from './wreck.js?v=meadow-6';
 
 // Car Concept, Eric Chadwick / DGG, CC-BY-4.0. See credits.html.
 let modelPromise = null;
@@ -17,7 +18,7 @@ export function dentVehicle(car, force) {
   positions.needsUpdate = true; part.geometry.computeVertexNormals(); part.geometry.computeBoundingSphere();
 }
 export function repairVehicleVisual(car) {
-  car.blastApplied = false;
+  car.blastApplied = false; restoreBurntMaterials(car);
   const parts = [car.body]; car.highDetail?.traverse(o => { if (o.isMesh) parts.push(o); });
   for (const part of parts) {
     if (part._cityOriginalGeometry) { part.geometry.dispose(); part.geometry = part._cityOriginalGeometry; part._cityOriginalGeometry = null; part.userData.ownDentGeometry = false; }
@@ -37,7 +38,7 @@ export async function upgradeDetailedCars(cars, canvas) {
         object.castShadow = true; object.receiveShadow = true;
         object.material = object.material.clone();
         if (object.material.transmission) { object.material.transmission = 0; object.material.transparent = true; object.material.opacity = .42; object.material.depthWrite = false; }
-        if (/paint 1/i.test(object.material.name)) object.material.color.copy(car.body.material.color);
+        if (/paint 1/i.test(object.material.name)) object.material.color.setHex(car.originalPaint);
         if (object.material.color) object.material.userData.cityBaseColor = object.material.color.getHex();
       });
       model.updateMatrixWorld(true);
@@ -52,6 +53,7 @@ export async function upgradeDetailedCars(cars, canvas) {
       car.colliderHeight = car.visualTop;
       for (const child of car.pivot.children) if (child !== car.smoke) child.visible = false;
       car.pivot.add(model); car.highDetail = model; car.detailBaseScale = model.scale.clone();
+      if(car.exploded)charVehicle(car);
     }
     canvas.dataset.detailedCar = 'ready';
   } catch (error) { modelPromise = null; console.warn('Detailliertes Fahrzeug nicht verfügbar; lokale Ersatzmodelle bleiben aktiv.', error); canvas.dataset.detailedCar = 'fallback'; }

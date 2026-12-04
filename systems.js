@@ -1,4 +1,4 @@
-import { ROADS } from './world.js?v=realism-3';
+import { ROADS } from './world.js?v=meadow-6';
 
 export const ESCAPE_DISTANCE = 40;
 export const ARREST_SECONDS = 6;
@@ -7,6 +7,7 @@ export const RAMPS = [
   { x: 0, z: 210, yaw: 0, width: 11, length: 12, height: 3.2 },
   { x: 48, z: -260, yaw: Math.PI, width: 5.5, length: 12, height: 3.2 },
   { x: -280, z: 144, yaw: Math.PI / 2, width: 5.5, length: 12, height: 3.2 },
+  { x: 480, z: -240, yaw: 0, width: 18, length: 38, height: 18, base: .02, name: 'Jump Area' },
 ];
 export function rampSurface(x, z, ramps = RAMPS) {
   for (const ramp of ramps) {
@@ -14,7 +15,7 @@ export function rampSurface(x, z, ramps = RAMPS) {
     const forward = dx * Math.sin(ramp.yaw) + dz * Math.cos(ramp.yaw);
     const side = dx * Math.cos(ramp.yaw) - dz * Math.sin(ramp.yaw);
     if (Math.abs(side) <= ramp.width / 2 && Math.abs(forward) <= ramp.length / 2) {
-      return { ramp, height: (forward / ramp.length + .5) * ramp.height };
+      return { ramp, height: (forward / ramp.length + .5) * ramp.height + (ramp.base || 0) };
     }
   }
   return null;
@@ -82,39 +83,41 @@ export function nextPoliceNode(node, target, patrolIndex = 0) {
   });
 }
 export function resetAir(car) {
-  Object.assign(car, { airborne: false, elevation: 0, verticalSpeed: 0, pitch: 0, airRoll: 0, pitchVelocity: 0, rollVelocity: 0, overturned: false, lastRamp: null, landingThisStep: null, suspensionPitch: 0, wasBlocked: false, rebounding: false });
+  Object.assign(car, { airborne: false, elevation: 0, verticalSpeed: 0, pitch: 0, airRoll: 0, pitchVelocity: 0, rollVelocity: 0, overturned: false, lastRamp: null, landingThisStep: null, suspensionPitch: 0, wasBlocked: false, rebounding: false, rampDeparture: null, airPitchInputArmed: false });
   if (car.pivot) car.pivot.rotation.set(0, 0, 0);
 }
 export function updateJump(car, dt, input = {}) {
   const surface = rampSurface(car.mesh.position.x, car.mesh.position.z);
   car.airRoll ??= 0; car.landingThisStep = null;
   const support = car.groundSurface || 0;
+  const departure = car.rampDeparture; car.rampDeparture = null;
   let landingImpact = 0;
   if (!car.airborne && !car.overturned) {
     if (surface) {
       car.elevation = surface.height;
       const alignment = Math.cos(car.yaw - surface.ramp.yaw);
       car.pitch = -Math.atan(surface.ramp.height / surface.ramp.length) * alignment;
-    } else if (car.elevation > support + .1) {
-      car.airborne = true;
-      const ramp = car.lastRamp;
+    } else if (departure || car.elevation > support + .1) {
+      car.airborne = true; car.elevation = Math.max(car.elevation, departure?.height || 0);
+      const ramp = departure?.ramp || car.lastRamp;
       const forward = ramp ? Math.max(0, car.speed * Math.cos(car.yaw - ramp.yaw)) : 0;
       car.verticalSpeed = ramp ? forward * ramp.height / ramp.length : 0;
       // Rotational impulse at take-off; subsequent motion is angular momentum plus input torque.
-      car.pitchVelocity = forward > 27 ? -Math.min(2.85, forward * .115) : 0;
+      car.pitchVelocity = 0; car.airPitchInputArmed = false;
       car.rollVelocity = (car.steer || 0) * Math.abs(car.speed) * .12;
       car.flightX = Math.sin(car.yaw) * car.speed; car.flightZ = Math.cos(car.yaw) * car.speed;
       car.airPitchTravel = 0; car.airRollTravel = 0; car.launchX = car.mesh.position.x; car.launchZ = car.mesh.position.z;
     } else { car.elevation = support; car.pitch = 0; car.airRoll = 0; }
   }
   if (car.airborne) {
-    car.pitchVelocity = ((car.pitchVelocity || 0) - (car.rebounding ? 0 : input.pitch || 0) * 1.4 * dt) * Math.exp(-.025 * dt);
+    if (!input.pitch) car.airPitchInputArmed = true;
+    car.pitchVelocity = ((car.pitchVelocity || 0) - (car.rebounding || !car.airPitchInputArmed ? 0 : input.pitch || 0) * 1.4 * dt) * Math.exp(-.025 * dt);
     car.rollVelocity = ((car.rollVelocity || 0) + (car.rebounding ? 0 : input.roll || 0) * 2.8 * dt) * Math.exp(-.025 * dt);
     car.pitch += car.pitchVelocity * dt; car.airRoll += car.rollVelocity * dt;
     car.airPitchTravel = (car.airPitchTravel || 0) + Math.abs(car.pitchVelocity * dt);
     car.airRollTravel = (car.airRollTravel || 0) + Math.abs(car.rollVelocity * dt);
     car.verticalSpeed -= 9.81 * dt; car.elevation += car.verticalSpeed * dt;
-    const floor = Math.max(surface?.height || 0, support);
+    const floor = surface ? Math.max(surface.height,support) : support;
     if (car.elevation <= floor && car.verticalSpeed < 0) {
       landingImpact = Math.abs(car.verticalSpeed);
       const up = Math.cos(car.pitch) * Math.cos(car.airRoll);

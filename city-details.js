@@ -14,7 +14,7 @@ export function facadeTexture() {
   texture.repeat.set(3, 5); texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
-export function addCityDetails(scene, box, mat, centers, shore, buildings = [], colliders = []) {
+export function addCityDetails(scene, box, mat, centers, shore, buildings = [], colliders = [], foliage = null) {
   function sign(text, x, y, z, color = '#233b4b', width = 8, rotation = 0, height = width / 8) {
     const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 128;
     const ctx = canvas.getContext('2d'); ctx.fillStyle = color; ctx.fillRect(0, 0, 512, 128);
@@ -49,8 +49,9 @@ export function addCityDetails(scene, box, mat, centers, shore, buildings = [], 
   const treeGeometry = new THREE.SphereGeometry(1, 10, 8);
   for (let x = -264; x <= 264; x += 96) for (let z = -252; z <= 252; z += 96) {
     const tx = x - 18, tz = z;
-    box(.45, 3.2, .45, tx, 1.8, tz, '#635642');
-    const tree = new THREE.Mesh(treeGeometry, mat('#52765b')); tree.position.set(tx, 4.4, tz); tree.scale.set(2.1, 2.8, 2.1); scene.add(tree);
+    box(.45, 3.2, .45, tx+1.8, 1.925, tz, '#635642');
+    if(foliage)foliage.tree(tx+1.8,4.4,tz,1.5,2.1,1.6);
+    else {const tree=new THREE.Mesh(treeGeometry,mat('#52765b'));tree.position.set(tx+1.8,4.4,tz);tree.scale.set(1.5,2.1,1.6);scene.add(tree);}
     // Benches, waste bins, lamp base and a planted flower bed.
     for (let slat = 0; slat < 4; slat++) box(2, .09, .16, tx + 3, .65, tz - .27 + slat * .18, '#9b7c58');
     for (let slat = 0; slat < 3; slat++) box(2, .16, .08, tx + 3, .95 + slat * .2, tz + .34, '#9b7c58');

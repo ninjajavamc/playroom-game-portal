@@ -1,3 +1,7 @@
+export function touchSteering(x,speed=0) {
+  const amount=Math.max(0,(Math.min(1,Math.abs(x))-.08)/.92);
+  return Math.sign(x)*Math.pow(amount,1.65)*.85/(1+Math.abs(speed)/18);
+}
 export function setupJoystick(element, knob, state) {
   let pointer = null;
   function update(event) {

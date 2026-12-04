@@ -1,4 +1,4 @@
-import { isLocalDeveloper } from './developer-access.js?v=bugfix-5';
+import { isLocalDeveloper } from './developer-access.js?v=meadow-6';
 
 // Deliberately NOT copied to GitHub Pages. No PIN or client-side "owner login" fiction.
 export function createDeveloperPhone(api) {
@@ -37,5 +37,5 @@ export function createDeveloperPhone(api) {
   root.querySelectorAll('[data-car]').forEach(button=>button.onclick=()=>{$('#status').textContent=api.spawn(button.dataset.car);});
   for(const [id,action]of [['heal',api.heal],['damage',api.damage],['explode',api.explode],['money',api.money],['law',api.clearLaw],['target',api.toWaypoint],['start',api.toStart]])$(`#${id}`).onclick=()=>{$('#status').textContent=action();};
   $('#map').onclick=()=>{toggle(false);api.map();};
-  return {hide(){toggle(false);host.hidden=true;},show(){host.hidden=false;}};
+  return {hide(){toggle(false);host.hidden=true;},show(){host.hidden=false;},open(){host.hidden=false;toggle(true);}};
 }

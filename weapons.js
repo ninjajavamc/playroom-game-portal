@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { blocked } from './world.js?v=realism-3';
+import { blocked } from './world.js?v=meadow-6';
 export const GUN_SHOP = { x: 16, z: -6 };
 export const WEAPONS = { pistol: { name: 'Pistole', price: 300, ammo: 18, damage: 45, cooldown: .4 }, carbine: { name: 'Karabiner', price: 900, ammo: 30, damage: 30, cooldown: .14 } };
 export function purchase(inventory, type, money) {

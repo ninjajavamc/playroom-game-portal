@@ -1,7 +1,7 @@
-import { blocked, inWater, LIMIT } from './world.js?v=realism-3';
-import { rampSurface, RAMPS } from './systems.js?v=bugfix-5';
+import { blocked, inWater, LIMIT } from './world.js?v=meadow-6';
+import { rampSurface, RAMPS } from './systems.js?v=meadow-6';
 
-export const FOOT_RADIUS = .32, BODY_HEIGHT = 2.05;
+export const FOOT_RADIUS = .32, BODY_HEIGHT = 1.95;
 const STREET_Y = .13, ROOT_Y = .18, STEP_HEIGHT = .42;
 function rectangleContact(x, z, radius, b) {
   const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0);
@@ -14,10 +14,10 @@ function actorSolids(x, z, radius, index, vehicles) {
   return [...list, ...vehicles.filter(c => !c.submerged && Math.abs(c.mesh.position.x - x) < 6 && Math.abs(c.mesh.position.z - z) < 6).map(carCollider)];
 }
 function actorSupport(x, z, index, vehicles, ceiling, radius = FOOT_RADIUS) {
-  let floor = 0;
+  let floor = inWater(x,z) ? -1.13 : 0;
   for (const [ox, oz] of [[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius]]) {
     const surface = rampSurface(x + ox, z + oz);
-    if (surface && surface.height + .05 <= ceiling + .001) floor = Math.max(floor, surface.height + .05);
+    if (surface && surface.height <= ceiling + .001) floor = Math.max(floor, surface.height);
   }
   for (const b of actorSolids(x,z,radius,index,vehicles)) {
     const top = (b.y || 0) + (b.h ?? 100) - STREET_Y;
@@ -119,6 +119,21 @@ export function moveWalker(state, dx, dz, dt, index, vehicles = []) {
   return { hit, impact, distance: Math.hypot(p.x-originalX,p.z-originalZ) };
 }
 export function jumpWalker(state) { if (!state.airborne) { state.airborne = true; state.vy = 5.5; return true; } return false; }
+function lowVehicleSupport(x,z,radius,index,ceiling) {
+  let floor=rampSurface(x,z)?.height||0;
+  for(const b of index.query?index.query(x,z,radius):index){
+    const top=(b.y||0)+(b.h??100)-.13;
+    if(b.walkable&&top<=ceiling+.001&&top>floor&&rectangleContact(x,z,radius,b).touches)floor=top;
+  }
+  return floor;
+}
+export function vehicleGroundHeight(car,index) {
+  const p=car.mesh.position,surface=rampSurface(p.x,p.z);if(surface)return surface.height;
+  if(inWater(p.x,p.z))return -1.13;
+  let floor=0;
+  for(const offset of [-1.3,0,1.3])floor=Math.max(floor,lowVehicleSupport(p.x+Math.sin(car.yaw)*offset,p.z+Math.cos(car.yaw)*offset,1.02*(car.mesh.scale?.x||1),index,(car.elevation||0)+.3));
+  return floor;
+}
 export function moveVehicle(car, dx, dz, index, vehicles) {
   const p = car.mesh.position, radius = 1.02 * (car.mesh.scale?.x || 1), steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .3));
   let hit = false;
@@ -128,8 +143,11 @@ export function moveVehicle(car, dx, dz, index, vehicles) {
     for (const offset of [-1.3, 0, 1.3]) {
       const length = offset * (car.mesh.scale?.z || 1);
       const px = x + Math.sin(car.yaw) * length, pz = z + Math.cos(car.yaw) * length;
-      const floor = terrainHeight(px, pz, index);
-      if (!car.airborne && floor > (car.elevation || 0) + .75) return 10000;
+      const reference = Math.max(car.elevation || 0, car.airborne ? 0 : rampSurface(p.x,p.z)?.height || 0);
+      const floor = lowVehicleSupport(px,pz,radius,index,reference+.3);
+      const slope = rampSurface(px,pz)?.ramp;
+      const riseLimit = slope ? Math.max(.75,(Math.abs(length)+.35)*slope.height/slope.length+.05) : .75;
+      if (!car.airborne && floor > reference + riseLimit) return 10000;
       const y = .18 + Math.max(car.elevation || 0, car.airborne ? 0 : floor);
       const nearby = index.query ? index.query(px, pz, radius) : index;
       for (const b of [...nearby, ...vehicles.filter(c => c !== car && !c.submerged && Math.abs(c.mesh.position.x - px) < 7 && Math.abs(c.mesh.position.z - pz) < 7).map(carCollider)]) {
@@ -150,8 +168,10 @@ export function moveVehicle(car, dx, dz, index, vehicles) {
     return true;
   }
   for (let i = 0; i < steps; i++) {
+    const beforeRamp = !car.airborne && rampSurface(p.x,p.z);
     if (entryAllowed(p.x+dx/steps,p.z) && free(p.x + dx / steps, p.z)) p.x += dx / steps; else hit = true;
     if (entryAllowed(p.x,p.z+dz/steps) && free(p.x, p.z + dz / steps)) p.z += dz / steps; else hit = true;
+    if(beforeRamp&&!rampSurface(p.x,p.z))car.rampDeparture={ramp:beforeRamp.ramp,height:beforeRamp.ramp.height+(beforeRamp.ramp.base||0)};
   }
   return hit;
 }

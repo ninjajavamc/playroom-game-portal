@@ -1,10 +1,20 @@
-# City Theft — Alpha 0.5
+# City Theft — Alpha 0.6
 
 Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=bugfix-5
+**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=meadow-6
 
 ## In diesem Versionsstand
+
+**Neu in 0.6:** Die Insel ist jetzt **1202 × 1202 m** groß (mehr als doppelte Landfläche). Die bisherige Stadt bleibt erhalten; außen kommen fotografierte Wiesen, weitere Bäume, Blattkronen statt Kugelkronen und Uferschaum hinzu. Östlich liegt eine freie **Jump Area** mit 1000-m-Streifen, rund 250 m Anfahrt, einer 18 m hohen und 18 m breiten Rampe sowie reichlich freier Landefläche. Ein kostenloser Sportwagen steht am Start. Bei Höchsttempo sind im Test über 200 m Flug möglich, ohne das Wasser oder Gebäude zu treffen. Gas halten erzwingt keinen Salto mehr; für bewusste Pitch-Steuerung W zuerst loslassen und neu drücken.
+
+Rampeneinfahrt bei voller Geschwindigkeit wird auch bei längeren Frames kontinuierlich geprüft und verursacht keinen falschen Crash. Autos fahren über niedrige Bordsteine und berücksichtigen die komplette Aufstandsfläche beim Herunterfahren. Explodierte Fahrzeuge erhalten matte, rußige Materialien auch für Glas, Chrom und Lampen und bleiben fahruntüchtige Wracks; normale Pannenhilfe belebt sie nicht wieder. Der Entwickler-Reparaturknopf darf sie für Tests zurücksetzen.
+
+Menschen haben überarbeitete Proportionen, geformte Oberkörper, kleinere Köpfe mit Gesichtszügen, Hals, Hände/Daumen, Kleidung mit Gewebestruktur und unterschiedliche Haut-/Haarfarben. Weiterhin eigene vereinfachte Figuren, keine fotorealistischen Personenmodelle. Fußgänger fallen erst bis zum Wasser und wechseln dann ins Schwimmen. Linke Maustaste hält nun auch beim Schwimmen den Vortrieb. Am Ufer wird die korrekte Standhöhe sofort wiederhergestellt.
+
+**B** öffnet das Waffeninventar; gekaufte Waffen, Munition und Ausrüsten/Entwaffnen sind sichtbar. **T / Enter** oder Chat-Taste öffnet einen ausschließlich lokalen Befehlschat: `/dev`, `/developer` oder `dev` öffnet auf Loopback-Servern das Entwickler-Handy; öffentlich wird der Befehl mit Erklärung abgelehnt. `/jump` setzt ein Navi-Ziel zur Jump Area und versetzt lokale Entwickler direkt dorthin. `/map`, `/inventory`, `/help` ergänzen die Bedienung. Kein Mehrspielerchat.
+
+Die iPad-Autolenkung hat eine ruhige Mittelzone, nichtlinearen Analogverlauf und mit höherem Tempo geringeren Ausschlag. Drehen zu Fuß ist begrenzt statt abrupt. Das reduziert Übersteuern, ist aber keine Zusage höherer Bildrate auf echter Hardware.
 
 **Neu in 0.5:** Maus-Orbitkamera (rechte Taste, Mausrad; rechts wischen auf Tablets), Höhen-/Fenster-/OBB-Kamerakollisionen, Fußabdruck-basierter Stufenausgleich und Landen auf festen Oberseiten. Nachgestellte Bürgersteig-, Eingangsstufen- und Bankfehler sind korrigiert; Kopfkollisionen und Schuhsohlen werden berücksichtigt. Die km/h-Anzeige misst die tatsächliche Bewegung und zeigt Rennen schneller als Gehen. Rampenseiten lassen keine niedrige Seiteneinfahrt mehr zu.
 
@@ -21,7 +31,7 @@ Quellen, Künstler, Lizenz und Prüfsummen: `assets/polyhaven/manifest.json`, `a
 - Eigenständiger Titelbildschirm: Spielen, echte Grafik-/Lautstärkeoptionen und Steuerung. Das frühere Fake-Spiele-Portal wurde entfernt.
 - Materialbasierte Grafik mit gerichteten Schatten, fotografierten Oberflächen mit prozeduralen Fallbacks, Fensterrahmen und Innenraum-Andeutungen, HDR-Reflexionshimmel, Fahrzeuglack und niedrigerer, kollisionsgeprüfter Kamera. Schatten abhängig von Qualitätsstufe/Gerät.
 - Detailliertes **Car Concept**-Modell für Startfahrzeug und Sportwagen. Es lädt im Hintergrund; einfache Modelle dienen als Fallback. Andere Fahrzeuge bleiben vereinfachte eigene Modelle. Quellen und Lizenz: [credits.html](credits.html).
-- 818 × 818 Meter große Stadtinsel mit 256 Straßenblöcken, vier Parks, größeren Polizei-/Krankenhaus-/Feuerwehrgebäuden und Uhrturm. Eine geschwungene Küstenstraße ergänzt das Straßengitter.
+- 1202 × 1202 Meter große Insel mit ursprünglicher Innenstadt, äußeren Wiesen und Jump Area; Stadtbereich mit 256 Straßenblöcken, vier Parks, größeren Polizei-/Krankenhaus-/Feuerwehrgebäuden und Uhrturm. Eine geschwungene Küstenstraße ergänzt das Straßengitter.
 - Ladenbeschriftungen an den echten Fassadenmaßen; räumliche Bänke und gemeinsam registrierte Kollisionskörper für kleine Gebäude, Stadtmöbel und Fahrzeuge.
 - Spatial-Hash-Kollisionen mit Höhenprüfung, gedrehten Fahrzeug-Hitboxen, kleinen Bewegungsschritten gegen Durchtunneln und Rückwärtslösen aus bereits überlappenden Kontakten. Rampen sind begehbare Flächen mit soliden hohen Seiten.
 - Verschiedene Fahrzeugtypen mit unterschiedlicher Höchstgeschwindigkeit/Beschleunigung. Zusätzliche Bordstein-Parkplätze über das Straßengitter verteilt, 20 normale Verkehrsfahrzeuge plus drei Polizeistreifen. Weitere Autos sind kaufbar.
@@ -51,13 +61,15 @@ Quellen, Künstler, Lizenz und Prüfsummen: `assets/polyhaven/manifest.json`, `a
 | Rechte Maustaste ziehen / Mausrad | Kamera umsehen / Abstand ändern; auf Tablets rechts auf freier Spielfläche wischen |
 | Leertaste | Zu Fuß springen, im Auto bremsen; kein Auto-Sprungknopf |
 | Shift im Auto | Handbremse / Drift |
-| W/S und A/D in der Luft | Vorwärts-/Rückwärtsdrehung und Rollen |
+| W/S und A/D in der Luft | W zuerst loslassen, dann W/S für bewusste Drehung; A/D für Rollen |
 | E | Bei langsamem Auto ein-/aussteigen |
 | I | Interagieren, Auftrag, Laden, Krankenhaus |
 | Q | Zielen |
 | J | Angreifen / schießen |
 | 1 / 2 | Gekaufte Waffe wählen; alternativ „Waffe wechseln“ |
 | M | Große Stadtkarte mit Pause; klicken/tippen setzt Navi-Ziel, +/− zoomt |
+| B / Inventar | Gekaufte Waffen, Munition, Ausrüsten / Entwaffnen |
+| T / Enter / Chat | Lokaler Befehlschat: /help, /dev, /developer, /jump, /map, /inventory |
 | P / Foto | Screenshot speichern |
 | R | Aufrichten/zur freien Startposition; keine Reparatur und keine Fahndungslöschung |
 | F | Pannenhilfe bei Stillstand und ohne Fahndung |
@@ -67,7 +79,7 @@ Im Wasser dreimal direkt auf die Autoscheibe drücken. Eine lange gehaltene Tast
 
 ## Noch offen / Grenzen
 
-Die Stadt und Figuren sind weiterhin stilisiert, nicht fotorealistisch. Normale Autos und einige Modelle sind einfache eigene Geometrien. Fahrmodell, Fußgängerverhalten, KI, Waffen und Aufträge sind vereinfachte Systeme. Nicht alle Gebäude sind begehbar. Individuelle Innenräume, natürliche Hügel-/Steinlandschaften, Flughafen, Geheimlabor, Flug-/Spring-Spezialautos, mehrsprachige Schilder/Sprachauswahl, Festnahme-Zwischenszene, Brücken, Wetter-/Tag-Nacht-/Jahreszeitenwechsel und Multiplayer sind **noch nicht umgesetzt**. Kein Spielkonto, kein Online-Mehrspielerserver.
+Die Stadt und Figuren sind weiterhin stilisiert, nicht fotorealistisch. Normale Autos und einige Modelle sind einfache eigene Geometrien. Fahrmodell, Fußgängerverhalten, KI, Waffen und Aufträge sind vereinfachte Systeme. Nicht alle Gebäude sind begehbar. Individuelle Innenräume, höhenmodellierte natürliche Hügel-/Steinlandschaften, Flughafen, Geheimlabor, Flug-/Spring-Spezialautos, mehrsprachige Schilder/Sprachauswahl, Festnahme-Zwischenszene, Brücken, Wetter-/Tag-Nacht-/Jahreszeitenwechsel und Multiplayer sind **noch nicht umgesetzt**. Kein Spielkonto, kein Online-Mehrspielerserver.
 
 Geld, Kurierfortschritt, Inventar und Optionen speichern lokal. Position, Gesundheit und aktive Aufträge werden nicht über einen Seitenneustart hinweg gespeichert.
 
@@ -83,11 +95,11 @@ Das Serverfenster offen lassen. `index.html` nicht direkt öffnen, da Module ein
 
 ## Lokales Entwickler-Handy
 
-`Developer.bat` doppelklicken. Der Starter öffnet `http://127.0.0.1:3002/?dev=1&v=bugfix-5` und startet bei Bedarf den lokalen Server. Im Spiel F2 oder den Handy-Knopf drücken. Flug: WASD, Leertaste hoch, C runter; rechte Maustaste zum Umsehen. Der Temporegler steuert 5–100 m/s. Unverwundbarkeit ist für Tests anfangs aktiv; zum Testen von Verletzung/Festnahme abschalten. Maximal zwölf zusätzliche Testautos pro Sitzung; Limousine/Sportwagen laden das vorhandene Detailmodell, andere Typen verwenden ihre eigenen vereinfachten Modelle. Es werden keine beliebigen fremden Fahrzeugdateien heruntergeladen.
+`Developer.bat` doppelklicken. Der Starter öffnet `http://127.0.0.1:3002/?dev=1&v=meadow-6` und startet bei Bedarf den lokalen Server. Im Spiel F2 oder den Handy-Knopf drücken. Alternativ T und `/dev` bzw. `/developer`; das funktioniert auch auf einem normalen lokalen Startserver und aktiviert dort das lokale Testprofil. Flug: WASD, Leertaste hoch, C runter; rechte Maustaste zum Umsehen. Der Temporegler steuert 5–100 m/s. Unverwundbarkeit ist für Tests anfangs aktiv; zum Testen von Verletzung/Festnahme abschalten. Maximal zwölf zusätzliche Testautos pro Sitzung; Limousine/Sportwagen laden das vorhandene Detailmodell, andere Typen verwenden ihre eigenen vereinfachten Modelle. Es werden keine beliebigen fremden Fahrzeugdateien heruntergeladen.
 
 Karte öffnen, Ziel markieren und im Handy „Zum Karten-Ziel“ wählen, um schnell über die Karte zu testen. „Auto beschädigen“ startet den normalen Acht-Sekunden-Brandtimer, „Explosion testen“ löst nach Schließen des Handys einen kurzen Testtimer aus.
 
-`developer-tools.js` und `Developer.bat` werden **nicht nach GitHub Pages kopiert**. Zusätzlich ist der Einstieg auf Loopback-Hostnamen und `?dev=1` beschränkt. Das ist eine lokale Testhilfe, **keine Identitätsprüfung**: Ein ausschließlich statisches öffentliches Spiel kann keinen sicheren Nur-für-den-Besitzer-Online-Modus bieten. Der Repository-Quellcode bleibt öffentlich und kann von anderen für eigene lokale Kopien verwendet werden.
+`developer-tools.js` und `Developer.bat` werden **nicht nach GitHub Pages kopiert**. Zusätzlich ist der Einstieg auf Loopback-Hostnamen beschränkt; der lokale Chatbefehl setzt dazu `?dev=1`. Das ist eine lokale Testhilfe, **keine Identitätsprüfung**: Ein ausschließlich statisches öffentliches Spiel kann keinen sicheren Nur-für-den-Besitzer-Online-Modus bieten. Der Repository-Quellcode bleibt öffentlich und kann von anderen für eigene lokale Kopien verwendet werden.
 
 ## Tests
 
@@ -98,6 +110,13 @@ npm run test:browser
 ```
 
 Node-Tests prüfen unter anderem Rampen/Hitboxen, Fahrzeugkontakte, Rückwärtslösen, Springen, schadensfreie Reifenlandungen, Fahndung/Festnahme, Ampeln, Käufe und Speichern. Playwright verwendet installiertes Microsoft Edge für Spielstart, Grafikfehler, Modellladen, Screenshots, Aufträge, Polizei zu Fuß, Personentreffer, Läden, Glas-/Wasser-Escape und emulierte Touch-Steuerung. Die Tests verändern für gezielte Szenarien die Test-Szene; es gibt dafür keine globale Produktions-Cheat-API. Neue Regressionen prüfen Bordstein-/Stufenabstieg, Banklandungen, Kopf-/Schuhkontakt, Rampenseiten, Rückfederung, Anbauteile, Explosionsradius, Kamera, Navi und lokale Entwicklerfreigabe. Browser-Tests prüfen auch Handy, Flug, Fahrzeugspawn, Karten-Teleport, echte Sprintanzeige und eine tatsächliche Stadtbank.
+
+## Aktuelle Fahndungsauslöser
+
+- Person anfahren, schlagen oder mit einer Schusswaffe treffen: schwere Straftat, sofortige Alarmierung.
+- Fahrer aus besetztem Auto werfen: Alarm mit fünf Sekunden Dispatch-Verzögerung.
+- Keine automatische Fahndung für Rasen, reine Blechschäden oder Einsteigen in fahrerlose Autos.
+- Ladenraub ist noch nicht implementiert; dafür existiert derzeit kein aktiver Fahndungsauslöser.
 
 ## Veröffentlichung und Quellen
 

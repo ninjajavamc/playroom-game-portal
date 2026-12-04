@@ -13,7 +13,7 @@ if errorlevel 1 (
   start "City Theft Developer-Server" /min cmd /k node server.js
   timeout /t 2 /nobreak >nul
 )
-start "" "http://127.0.0.1:3002/?dev=1&v=bugfix-5"
+start "" "http://127.0.0.1:3002/?dev=1&v=meadow-6"
 echo Entwickler-Version gestartet. Im Spiel F2 fuer das Handy druecken.
 echo Der lokale Server bleibt im minimierten Fenster offen.
 endlocal

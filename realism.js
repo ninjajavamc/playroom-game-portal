@@ -161,7 +161,7 @@ export function setupRealism(renderer, scene) {
     const photo = photographs.materials[key];
     result.map = photo.color; result.normalMap = photo.normal; result.roughnessMap = photo.roughness; result.bumpMap = null;
     result.normalScale.set(.65, .65); result.roughness = 1;
-    result.color.set('#ffffff');
+    result.color.set(key === 'grass' ? '#a4c88a' : '#ffffff');
     if (key === 'brick' || key === 'concrete') result.color.lerp(new THREE.Color(color), .08);
     worldUV(result, 1 / photo.metres[0], 1 / photo.metres[1]);
     result.userData.photoAsset = key; result.needsUpdate = true;

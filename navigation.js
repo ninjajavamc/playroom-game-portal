@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import { ROADS, LIMIT, blocked } from './world.js?v=realism-3';
-import { terrainHeight } from './collision.js?v=bugfix-5';
+import { ROADS, LIMIT, blocked } from './world.js?v=meadow-6';
+import { terrainHeight } from './collision.js?v=meadow-6';
 
 const closest = (value, roads) => roads.reduce((a,b) => Math.abs(b-value)<Math.abs(a-value)?b:a);
 function roadConnections(point, roads) {
@@ -41,7 +41,7 @@ export function createNavigation(scene, mapCanvas, getPosition, getColliders, on
   const pin=new THREE.Mesh(new THREE.TorusGeometry(1.3,.09,6,32),new THREE.MeshBasicMaterial({color:'#d7b4ff'}));pin.rotation.x=-Math.PI/2;pin.visible=false;scene.add(pin);
   function setWaypoint(point) {
     const index=getColliders(); point={x:Math.max(-LIMIT+3,Math.min(LIMIT-3,point.x)),z:Math.max(-LIMIT+3,Math.min(LIMIT-3,point.z))};
-    if(blocked(point.x,point.z,.4,index,.14,2)) {
+    if(blocked(point.x,point.z,.4,index,.14+terrainHeight(point.x,point.z,index),2)) {
       const x=closest(point.x,ROADS),z=closest(point.z,ROADS);
       point=Math.abs(point.x-x)<Math.abs(point.z-z)?{x,z:point.z}:{x:point.x,z};
     }
