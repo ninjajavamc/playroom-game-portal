@@ -1,5 +1,7 @@
-import { blocked, inWater, LIMIT } from './world.js?v=meadow-6';
-import { rampSurface, RAMPS } from './systems.js?v=meadow-6';
+import { blocked, inWater, LIMIT } from './world.js?v=variety-7';
+import { rampSurface, RAMPS } from './systems.js?v=variety-7';
+
+import { naturalElevation } from './terrain.js?v=variety-7';
 
 export const FOOT_RADIUS = .32, BODY_HEIGHT = 1.95;
 const STREET_Y = .13, ROOT_Y = .18, STEP_HEIGHT = .42;
@@ -14,7 +16,7 @@ function actorSolids(x, z, radius, index, vehicles) {
   return [...list, ...vehicles.filter(c => !c.submerged && Math.abs(c.mesh.position.x - x) < 6 && Math.abs(c.mesh.position.z - z) < 6).map(carCollider)];
 }
 function actorSupport(x, z, index, vehicles, ceiling, radius = FOOT_RADIUS) {
-  let floor = inWater(x,z) ? -1.13 : 0;
+  let floor = inWater(x,z) ? -1.13 : naturalElevation(x,z);
   for (const [ox, oz] of [[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius]]) {
     const surface = rampSurface(x + ox, z + oz);
     if (surface && surface.height <= ceiling + .001) floor = Math.max(floor, surface.height);
@@ -75,7 +77,7 @@ export function carCollider(car) {
 }
 export function touchesCar(car, p, radius = .35) { return blocked(p.x, p.z, radius, [carCollider(car)], p.y || .18, 1.6); }
 export function terrainHeight(x, z, index) {
-  let height = rampSurface(x, z)?.height || 0;
+  let height = Math.max(naturalElevation(x,z),rampSurface(x,z)?.height||0);
   for (const b of index.query ? index.query(x, z, .1) : index) {
     if (b.walkable && Math.abs(x - b.x) <= b.w / 2 && Math.abs(z - b.z) <= b.d / 2) height = Math.max(height, (b.y || 0) + b.h - .13);
   }
@@ -120,7 +122,7 @@ export function moveWalker(state, dx, dz, dt, index, vehicles = []) {
 }
 export function jumpWalker(state) { if (!state.airborne) { state.airborne = true; state.vy = 5.5; return true; } return false; }
 function lowVehicleSupport(x,z,radius,index,ceiling) {
-  let floor=rampSurface(x,z)?.height||0;
+  let floor=Math.max(naturalElevation(x,z),rampSurface(x,z)?.height||0);
   for(const b of index.query?index.query(x,z,radius):index){
     const top=(b.y||0)+(b.h??100)-.13;
     if(b.walkable&&top<=ceiling+.001&&top>floor&&rectangleContact(x,z,radius,b).touches)floor=top;
@@ -130,6 +132,7 @@ function lowVehicleSupport(x,z,radius,index,ceiling) {
 export function vehicleGroundHeight(car,index) {
   const p=car.mesh.position,surface=rampSurface(p.x,p.z);if(surface)return surface.height;
   if(inWater(p.x,p.z))return -1.13;
+  const natural=naturalElevation(p.x,p.z);if(natural>.001)return natural;
   let floor=0;
   for(const offset of [-1.3,0,1.3])floor=Math.max(floor,lowVehicleSupport(p.x+Math.sin(car.yaw)*offset,p.z+Math.cos(car.yaw)*offset,1.02*(car.mesh.scale?.x||1),index,(car.elevation||0)+.3));
   return floor;
@@ -143,7 +146,7 @@ export function moveVehicle(car, dx, dz, index, vehicles) {
     for (const offset of [-1.3, 0, 1.3]) {
       const length = offset * (car.mesh.scale?.z || 1);
       const px = x + Math.sin(car.yaw) * length, pz = z + Math.cos(car.yaw) * length;
-      const reference = Math.max(car.elevation || 0, car.airborne ? 0 : rampSurface(p.x,p.z)?.height || 0);
+      const reference = Math.max(car.elevation||0,car.airborne?0:Math.max(naturalElevation(p.x,p.z),rampSurface(p.x,p.z)?.height||0));
       const floor = lowVehicleSupport(px,pz,radius,index,reference+.3);
       const slope = rampSurface(px,pz)?.ramp;
       const riseLimit = slope ? Math.max(.75,(Math.abs(length)+.35)*slope.height/slope.length+.05) : .75;

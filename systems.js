@@ -1,4 +1,6 @@
-import { ROADS } from './world.js?v=meadow-6';
+import { ROADS } from './world.js?v=variety-7';
+
+import { terrainSlope } from './terrain.js?v=variety-7';
 
 export const ESCAPE_DISTANCE = 40;
 export const ARREST_SECONDS = 6;
@@ -90,24 +92,28 @@ export function updateJump(car, dt, input = {}) {
   const surface = rampSurface(car.mesh.position.x, car.mesh.position.z);
   car.airRoll ??= 0; car.landingThisStep = null;
   const support = car.groundSurface || 0;
-  const departure = car.rampDeparture; car.rampDeparture = null;
+  let departure = car.rampDeparture; car.rampDeparture = null;
+  const terrain=terrainSlope(car.mesh.position.x,car.mesh.position.z,car.yaw);
+  if(!car.airborne&&!car.overturned&&!surface&&terrain.height>.02&&car.speed*car.speed*terrain.curvature < -10.8){
+    departure={height:terrain.height,verticalSpeed:car.speed*terrain.slope};
+  }
   let landingImpact = 0;
   if (!car.airborne && !car.overturned) {
     if (surface) {
       car.elevation = surface.height;
       const alignment = Math.cos(car.yaw - surface.ramp.yaw);
       car.pitch = -Math.atan(surface.ramp.height / surface.ramp.length) * alignment;
-    } else if (departure || car.elevation > support + .1) {
+    } else if (departure || (terrain.height<.001 && car.elevation > support + .1)) {
       car.airborne = true; car.elevation = Math.max(car.elevation, departure?.height || 0);
       const ramp = departure?.ramp || car.lastRamp;
       const forward = ramp ? Math.max(0, car.speed * Math.cos(car.yaw - ramp.yaw)) : 0;
-      car.verticalSpeed = ramp ? forward * ramp.height / ramp.length : 0;
+      car.verticalSpeed = departure?.verticalSpeed ?? (ramp ? forward * ramp.height / ramp.length : 0);
       // Rotational impulse at take-off; subsequent motion is angular momentum plus input torque.
       car.pitchVelocity = 0; car.airPitchInputArmed = false;
       car.rollVelocity = (car.steer || 0) * Math.abs(car.speed) * .12;
       car.flightX = Math.sin(car.yaw) * car.speed; car.flightZ = Math.cos(car.yaw) * car.speed;
       car.airPitchTravel = 0; car.airRollTravel = 0; car.launchX = car.mesh.position.x; car.launchZ = car.mesh.position.z;
-    } else { car.elevation = support; car.pitch = 0; car.airRoll = 0; }
+    } else { car.elevation = support; car.pitch = terrain.height>.001 ? -Math.atan(terrain.slope) : 0; car.airRoll = 0; }
   }
   if (car.airborne) {
     if (!input.pitch) car.airPitchInputArmed = true;

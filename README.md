@@ -1,10 +1,20 @@
-# City Theft — Alpha 0.6
+# City Theft — Alpha 0.7
 
 Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=meadow-6
+**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=variety-7
 
 ## In diesem Versionsstand
+
+**Neu in 0.7:** Kreuzungen werden vor der Einfahrt reserviert; bei blockierter Ausfahrt wird vor der Kreuzung gewartet. Größerer Abstand zwischen Autos, gemeinsame Kreuzungsfreigabe für Streifen und Verkehr und eine korrigierte Polizeibremse: Autos hinter einer Streife halten sie nicht mehr dauerhaft fest. Eine 150-Sekunden-Kreuzungssimulation prüft dauerhafte Blockaden. Normale kurze Ampelstaus bleiben möglich.
+
+Kenney Car Kit 3.1 (CC0) liefert unterschiedliche Formen für Limousine, Kompaktwagen, Transporter, SUV und auf Tablets Sportlimousine. Hochwertige Sportwagen verwenden weiter Car Concept. Alle normalen Fahrzeugtypen werden bei Hoch/Ausgewogen im Hintergrund ersetzt, mit eigenen Farben und drehenden/lenkenden Rädern. Das sind bewusst teilweise stilisierte Modelle, keine Zusage fotorealistischer Autos. Ein aus der kostenlosen CC0-Standardversion von Quaternius Universal Base Characters abgeleitetes, texturiertes Gesicht ersetzt die primitive Kopfform im Nahbereich. Kleidung, Körper und Haare bleiben vereinfachte eigene Geometrien. Niedrige Grafik behält die leichten Ersatzmodelle. Quellen und SHA-256-Dateiliste: `assets/model-sources.json`.
+
+Im Westen liegen runde Geländewellen: langsam folgen Autos dem Boden, bei genügend Tempo heben sie durch die Kuppenkrümmung kurz ab und federn auf den Reifen zurück. `/hills` setzt das Navi zur Hügelstrecke (lokale Entwickler werden dorthin versetzt); ein kostenloser SUV steht bereit. Die große Jump Area bleibt zusätzlich erhalten. Nah sichtbare Fenster erhalten begrenzte 3D-Rahmen und die Rampen fotografierte Fahrflächen, andere Seitenmaterialien und Randmarkierungen.
+
+Die Lebensanzeige ist größer und hat einen eigenen Balken. Faustschläge wählen ein erreichbares Ziel in Blickrichtung der Kamera, drehen die Figur dazu und prüfen die Sichtlinie; Wände sollen Treffer verhindern. Die Schlagbewegung wird animiert statt nur statisch gehalten. Ein indeterminierter Ladebildschirm mit Spielwelt-Hintergrund überbrückt den initialen Modul-/Szenenaufbau; Modelle und Fotos laden weiterhin im Hintergrund.
+
+Noch nicht Teil von 0.7: Rettungswagen-/Festnahme-Zwischenszenen, begehbare Laden-Innenräume, Kassenraub, Professor-Labor, fliegendes Laborauto oder bewegliche Rampen-Anhänger. Die verlinkten Sketchfab-Modelle sind nicht heimlich aus Viewern übernommen. Für freigegebene Downloads sind die Originaldateien und ihre Lizenzunterlagen erforderlich.
 
 **Neu in 0.6:** Die Insel ist jetzt **1202 × 1202 m** groß (mehr als doppelte Landfläche). Die bisherige Stadt bleibt erhalten; außen kommen fotografierte Wiesen, weitere Bäume, Blattkronen statt Kugelkronen und Uferschaum hinzu. Östlich liegt eine freie **Jump Area** mit 1000-m-Streifen, rund 250 m Anfahrt, einer 18 m hohen und 18 m breiten Rampe sowie reichlich freier Landefläche. Ein kostenloser Sportwagen steht am Start. Bei Höchsttempo sind im Test über 200 m Flug möglich, ohne das Wasser oder Gebäude zu treffen. Gas halten erzwingt keinen Salto mehr; für bewusste Pitch-Steuerung W zuerst loslassen und neu drücken.
 
@@ -30,7 +40,7 @@ Quellen, Künstler, Lizenz und Prüfsummen: `assets/polyhaven/manifest.json`, `a
 
 - Eigenständiger Titelbildschirm: Spielen, echte Grafik-/Lautstärkeoptionen und Steuerung. Das frühere Fake-Spiele-Portal wurde entfernt.
 - Materialbasierte Grafik mit gerichteten Schatten, fotografierten Oberflächen mit prozeduralen Fallbacks, Fensterrahmen und Innenraum-Andeutungen, HDR-Reflexionshimmel, Fahrzeuglack und niedrigerer, kollisionsgeprüfter Kamera. Schatten abhängig von Qualitätsstufe/Gerät.
-- Detailliertes **Car Concept**-Modell für Startfahrzeug und Sportwagen. Es lädt im Hintergrund; einfache Modelle dienen als Fallback. Andere Fahrzeuge bleiben vereinfachte eigene Modelle. Quellen und Lizenz: [credits.html](credits.html).
+- Verschiedene CC0-Karosseriemodelle von Kenney; **Car Concept** für Sportwagen auf hoher Grafikstufe. Modellladen im Hintergrund mit einfachen Fallbacks. Quellen und Lizenz: [credits.html](credits.html).
 - 1202 × 1202 Meter große Insel mit ursprünglicher Innenstadt, äußeren Wiesen und Jump Area; Stadtbereich mit 256 Straßenblöcken, vier Parks, größeren Polizei-/Krankenhaus-/Feuerwehrgebäuden und Uhrturm. Eine geschwungene Küstenstraße ergänzt das Straßengitter.
 - Ladenbeschriftungen an den echten Fassadenmaßen; räumliche Bänke und gemeinsam registrierte Kollisionskörper für kleine Gebäude, Stadtmöbel und Fahrzeuge.
 - Spatial-Hash-Kollisionen mit Höhenprüfung, gedrehten Fahrzeug-Hitboxen, kleinen Bewegungsschritten gegen Durchtunneln und Rückwärtslösen aus bereits überlappenden Kontakten. Rampen sind begehbare Flächen mit soliden hohen Seiten.
@@ -69,7 +79,7 @@ Quellen, Künstler, Lizenz und Prüfsummen: `assets/polyhaven/manifest.json`, `a
 | 1 / 2 | Gekaufte Waffe wählen; alternativ „Waffe wechseln“ |
 | M | Große Stadtkarte mit Pause; klicken/tippen setzt Navi-Ziel, +/− zoomt |
 | B / Inventar | Gekaufte Waffen, Munition, Ausrüsten / Entwaffnen |
-| T / Enter / Chat | Lokaler Befehlschat: /help, /dev, /developer, /jump, /map, /inventory |
+| T / Enter / Chat | Lokaler Befehlschat: /help, /dev, /developer, /jump, /hills, /map, /inventory |
 | P / Foto | Screenshot speichern |
 | R | Aufrichten/zur freien Startposition; keine Reparatur und keine Fahndungslöschung |
 | F | Pannenhilfe bei Stillstand und ohne Fahndung |
@@ -79,7 +89,7 @@ Im Wasser dreimal direkt auf die Autoscheibe drücken. Eine lange gehaltene Tast
 
 ## Noch offen / Grenzen
 
-Die Stadt und Figuren sind weiterhin stilisiert, nicht fotorealistisch. Normale Autos und einige Modelle sind einfache eigene Geometrien. Fahrmodell, Fußgängerverhalten, KI, Waffen und Aufträge sind vereinfachte Systeme. Nicht alle Gebäude sind begehbar. Individuelle Innenräume, höhenmodellierte natürliche Hügel-/Steinlandschaften, Flughafen, Geheimlabor, Flug-/Spring-Spezialautos, mehrsprachige Schilder/Sprachauswahl, Festnahme-Zwischenszene, Brücken, Wetter-/Tag-Nacht-/Jahreszeitenwechsel und Multiplayer sind **noch nicht umgesetzt**. Kein Spielkonto, kein Online-Mehrspielerserver.
+Die Stadt und Figuren sind weiterhin stilisiert, nicht fotorealistisch. Normale Autos und einige Modelle sind einfache eigene Geometrien. Fahrmodell, Fußgängerverhalten, KI, Waffen und Aufträge sind vereinfachte Systeme. Nicht alle Gebäude sind begehbar. Individuelle Innenräume, große Gebirgs-/Steinlandschaften jenseits der vorhandenen sanften Hügel, Flughafen, Geheimlabor, Flug-/Spring-Spezialautos, mehrsprachige Schilder/Sprachauswahl, Festnahme-Zwischenszene, Brücken, Wetter-/Tag-Nacht-/Jahreszeitenwechsel und Multiplayer sind **noch nicht umgesetzt**. Kein Spielkonto, kein Online-Mehrspielerserver.
 
 Geld, Kurierfortschritt, Inventar und Optionen speichern lokal. Position, Gesundheit und aktive Aufträge werden nicht über einen Seitenneustart hinweg gespeichert.
 
@@ -95,7 +105,7 @@ Das Serverfenster offen lassen. `index.html` nicht direkt öffnen, da Module ein
 
 ## Lokales Entwickler-Handy
 
-`Developer.bat` doppelklicken. Der Starter öffnet `http://127.0.0.1:3002/?dev=1&v=meadow-6` und startet bei Bedarf den lokalen Server. Im Spiel F2 oder den Handy-Knopf drücken. Alternativ T und `/dev` bzw. `/developer`; das funktioniert auch auf einem normalen lokalen Startserver und aktiviert dort das lokale Testprofil. Flug: WASD, Leertaste hoch, C runter; rechte Maustaste zum Umsehen. Der Temporegler steuert 5–100 m/s. Unverwundbarkeit ist für Tests anfangs aktiv; zum Testen von Verletzung/Festnahme abschalten. Maximal zwölf zusätzliche Testautos pro Sitzung; Limousine/Sportwagen laden das vorhandene Detailmodell, andere Typen verwenden ihre eigenen vereinfachten Modelle. Es werden keine beliebigen fremden Fahrzeugdateien heruntergeladen.
+`Developer.bat` doppelklicken. Der Starter öffnet `http://127.0.0.1:3002/?dev=1&v=variety-7` und startet bei Bedarf den lokalen Server. Im Spiel F2 oder den Handy-Knopf drücken. Alternativ T und `/dev` bzw. `/developer`; das funktioniert auch auf einem normalen lokalen Startserver und aktiviert dort das lokale Testprofil. Flug: WASD, Leertaste hoch, C runter; rechte Maustaste zum Umsehen. Der Temporegler steuert 5–100 m/s. Unverwundbarkeit ist für Tests anfangs aktiv; zum Testen von Verletzung/Festnahme abschalten. Maximal zwölf zusätzliche Testautos pro Sitzung; Die Typen verwenden bei Hoch/Ausgewogen unterschiedliche importierte Modelle; niedrige Grafik behält die eigenen Ersatzmodelle. Es werden keine beliebigen fremden Fahrzeugdateien heruntergeladen.
 
 Karte öffnen, Ziel markieren und im Handy „Zum Karten-Ziel“ wählen, um schnell über die Karte zu testen. „Auto beschädigen“ startet den normalen Acht-Sekunden-Brandtimer, „Explosion testen“ löst nach Schließen des Handys einen kurzen Testtimer aus.
 

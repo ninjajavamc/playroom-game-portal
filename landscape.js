@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import { naturalElevation } from './terrain.js?v=variety-7';
 export const JUMP_AREA={x:480,z:-40,width:18,length:1000,start:{x:484,z:-510},landing:{x:480,z:120}};
 export function createFoliage(scene) {
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');
@@ -35,10 +36,14 @@ export function addMeadows(scene,box,material,colliders,foliage,shore) {
   const a=JUMP_AREA;box(a.width,.04,a.length,a.x,.13,a.z,'#3e4348');
   colliders.push({x:a.x,z:a.z,w:a.width,d:a.length,y:.11,h:.04,walkable:true});
   for(let z=-525;z<450;z+=18)box(.18,.01,7,a.x,.155,z,'#d7bc83');
+  const terrainGeometry=new THREE.PlaneGeometry(128,650,128,325);terrainGeometry.rotateX(-Math.PI/2);
+  const vertices=terrainGeometry.attributes.position;for(let i=0;i<vertices.count;i++){const x=vertices.getX(i)-500,z=vertices.getZ(i);vertices.setXYZ(i,x,.13+naturalElevation(x,z),z);}terrainGeometry.computeVertexNormals();
+  const hills=new THREE.Mesh(terrainGeometry,material('#536f56'));hills.name='rolling-meadow';hills.receiveShadow=true;scene.add(hills);
   for(let i=0;i<80;i++){
     const east=i%4===0,x=east?553+(i*17%27):-440-(i*29%132),z=-535+(i*137%1070);
+    if(!east&&Math.abs(x+500)<16&&Math.abs(z)<310)continue;
     if(Math.min(...Array.from({length:17},(_,j)=>Math.abs(z-(j-8)*48)))<11)continue;
-    const h=3.8+(i%4)*.3;box(.5,h,.5,x,.13+h/2,z,'#635642');foliage.tree(x,h+1.3,z,2.4,2.8,2.3);
+    const h=3.8+(i%4)*.3,ground=naturalElevation(x,z);box(.5,h,.5,x,.13+ground+h/2,z,'#635642');foliage.tree(x,h+1.3+ground,z,2.4,2.8,2.3);
   }
   const foamPositions=[];
   for(let side=0;side<4;side++)for(let t=-shore;t<shore;t+=8){

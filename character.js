@@ -7,6 +7,7 @@ function fabric() {
   weave=new THREE.DataTexture(data,size,size);weave.wrapS=weave.wrapT=THREE.RepeatWrapping;weave.repeat.set(8,8);weave.needsUpdate=true;return weave;
 }
 export function styleCharacter(actor,palette) {
+  actor.userData.palette={...actor.userData.palette,...palette};
   const materials=new Map();
   actor.traverse(part=>{
     const role=part.userData.personPart;if(!part.isMesh||!palette[role])return;
@@ -32,7 +33,7 @@ export function createCharacter(mat, rounded) {
   const profile=[new THREE.Vector2(.38,-.5),new THREE.Vector2(.42,-.42),new THREE.Vector2(.47,-.15),new THREE.Vector2(.5,.25),new THREE.Vector2(.45,.4),new THREE.Vector2(.18,.5)];
   const torso=piece(actor,new THREE.LatheGeometry(profile,20),'#303c51',0,1.1,0,.54,.75,.36);
   piece(torso,capsule,'#262a36',0,-.45,0,.86,.24,1.05);
-  piece(torso,new THREE.CylinderGeometry(.13,.14,1,16),'#c49b81',0,.6,0,1,.2,1.4);
+  piece(torso,new THREE.CylinderGeometry(.13,.14,1,16),'#c49b81',0,.6,0,.6,.2,1);
   piece(torso,rounded,'#28303a',0,-.4,.02,.84,.045,1.08);
   piece(torso,rounded,'#a4a8aa',0,-.4,.56,.11,.08,.04);
   for(const side of [-1,1])piece(torso,rounded,'#48566a',side*.19,.22,.46,.25,.018,.025);

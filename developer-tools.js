@@ -22,7 +22,7 @@ export function createDeveloperPhone(api) {
     <p>Flug: WASD · Leertaste hoch · C runter.<br>Rechte Maustaste: umsehen · F2: Handy.</p>
     <h3>Fahrzeug herunterladen / spawnen</h3>
     <p>Lokaler Fahrzeugkatalog – vorhandene Spielmodelle, kein fremder Download nötig.</p>
-    <div class="grid"><button data-car="sedan">Limousine</button><button data-car="compact">Kleinwagen</button><button data-car="sport">Sportwagen</button><button data-car="van">Transporter</button></div>
+    <div class="grid"><button data-car="sedan">Limousine</button><button data-car="compact">Kleinwagen</button><button data-car="sport">Sportwagen</button><button data-car="van">Transporter</button><button data-car="suv">Geländewagen</button></div>
     <h3>Schnell testen</h3>
     <div class="grid"><button id="heal">Heilen / reparieren</button><button id="damage">Auto beschädigen</button><button id="explode">Explosion testen</button><button id="money">+ $10.000</button><button id="law">Fahndung löschen</button><button id="target">Zum Karten-Ziel</button><button id="start">Zum Start</button><button id="map">Karte öffnen</button></div>
     <p id="status" role="status">Unverwundbarkeit ist für lokale Tests aktiv.</p>

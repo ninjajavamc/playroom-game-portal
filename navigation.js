@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import { ROADS, LIMIT, blocked } from './world.js?v=meadow-6';
-import { terrainHeight } from './collision.js?v=meadow-6';
+import { ROADS, LIMIT, blocked } from './world.js?v=variety-7';
+import { terrainHeight } from './collision.js?v=variety-7';
 
 const closest = (value, roads) => roads.reduce((a,b) => Math.abs(b-value)<Math.abs(a-value)?b:a);
 function roadConnections(point, roads) {

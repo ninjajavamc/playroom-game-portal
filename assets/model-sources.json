@@ -1,0 +1,95 @@
+[
+  {
+    "folder": "vehicle-kit",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/car-kit",
+    "license": "CC0-1.0",
+    "notes": "Selected original GLB models, adapted scale, vehicle paint and PBR shading.",
+    "files": [
+      {
+        "path": "hatchback-sports.glb",
+        "bytes": 197804,
+        "sha256": "bd5c9d4c3b4bdd254a66b8426563a68b1487ae7a5076df3a2488e6ffed7be64f"
+      },
+      {
+        "path": "LICENSE.txt",
+        "bytes": 696,
+        "sha256": "c33b7f6453d134deae7b1b8493717d9ccfa754c25ab97f6de89b88f8fda19b00"
+      },
+      {
+        "path": "sedan-sports.glb",
+        "bytes": 177676,
+        "sha256": "2889c428ca1dd9c975c3ff760eb8757883490410555ab60b818f712f583826d6"
+      },
+      {
+        "path": "sedan.glb",
+        "bytes": 172216,
+        "sha256": "b532ea7d2c59f7f6b22b138cf1955218a2c1898f1cea932af4d3fd563c3959b7"
+      },
+      {
+        "path": "suv.glb",
+        "bytes": 207572,
+        "sha256": "9df31f6e89e927a8176fc792aa125f0b19dc1ba29d2025bfef7c4f4d6ab1778a"
+      },
+      {
+        "path": "Textures/colormap.png",
+        "bytes": 12371,
+        "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5"
+      },
+      {
+        "path": "van.glb",
+        "bytes": 175664,
+        "sha256": "ed4ed56e8e5ed98db050af09ed2062b3b6bb7b93eab1e563cb6774b387b233a1"
+      }
+    ]
+  },
+  {
+    "folder": "people",
+    "author": "Quaternius",
+    "source": "https://quaternius.com/packs/universalbasecharacters.html",
+    "license": "CC0-1.0",
+    "notes": "Head-only derivative of FREE Standard Superhero_Male, neutral baked pose; meshes cropped and textures resized. No paid Source content.",
+    "files": [
+      {
+        "path": "Eyebrows-color.png",
+        "bytes": 995089,
+        "sha256": "3ac257493b97efae5d87db8acf63269c6e025c336c740b892cd60b3df7ca2f7a"
+      },
+      {
+        "path": "Eyebrows-normal.png",
+        "bytes": 1626050,
+        "sha256": "1fa29bc6ca33b53c206c358f7d3fea053ab250ceca0cfedfb0480ae82610f014"
+      },
+      {
+        "path": "Eyes-color.png",
+        "bytes": 382629,
+        "sha256": "c9adfcc30a16038414fba229ecd21a213b5a75afe5a4643239e76286b1669e78"
+      },
+      {
+        "path": "Eyes-normal.png",
+        "bytes": 137368,
+        "sha256": "f1c56bbf68f99e6a463865ab3ba6cf0ff9bc0573a051bd408e8e23ccfcdf6c94"
+      },
+      {
+        "path": "head.json",
+        "bytes": 317005,
+        "sha256": "0846311451f18fd2f65b48987a4099a567be44492291c9fdc7c6b0290682102c"
+      },
+      {
+        "path": "LICENSE.txt",
+        "bytes": 806,
+        "sha256": "0f4beaf0fe360a7732e58bbe3dbf60a2422367fbea60cb9ea4add968f383268e"
+      },
+      {
+        "path": "SuperHero_Male-color.png",
+        "bytes": 837459,
+        "sha256": "07d36dfdbe713809d683a157a3eea2169e8d70bc9a25c7f212cd0fd891e3dd0a"
+      },
+      {
+        "path": "SuperHero_Male-normal.png",
+        "bytes": 1566151,
+        "sha256": "188be7ccfc723548bd30bced73f2293fc801d02d39fe631c3632e25ec9292838"
+      }
+    ]
+  }
+]

@@ -8,7 +8,7 @@ export const DISTRICTS = [
   { name: 'Nordviertel', x: 0, z: -270 },
   { name: 'Hafen', x: 350, z: 190 },
   { name: 'Westpark', x: -250, z: -145 },
-  { name: 'Wiesen', x: -485, z: -100 },
+  { name: 'Hügelwiesen', x: -485, z: -100 },
   { name: 'Jump Area', x: 480, z: -350 },
 ];
 export const MISSIONS = [

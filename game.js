@@ -1,12 +1,17 @@
 import * as THREE from './vendor/three.module.js';
-import { LIMIT, SHORE, ROADS, DISTRICTS, MISSIONS, blocked, slide, inWater } from './world.js?v=meadow-6';
-import { RAMPS, ESCAPE_DISTANCE, ARREST_SECONDS, CAR_GROUND_Y, driveVehicle, resetAir, damageVehicle, newLawState, reportCrime, updateLaw, nearestRoad, nextPoliceNode, updateJump } from './systems.js?v=meadow-6';
+import { LIMIT, SHORE, ROADS, DISTRICTS, MISSIONS, blocked, slide, inWater } from './world.js?v=variety-7';
+import { RAMPS, ESCAPE_DISTANCE, ARREST_SECONDS, CAR_GROUND_Y, driveVehicle, resetAir, damageVehicle, newLawState, reportCrime, updateLaw, nearestRoad, nextPoliceNode, updateJump } from './systems.js?v=variety-7';
 import { attachOrbitCamera } from './orbit-camera.js?v=bugfix-5';
-import { createNavigation } from './navigation.js?v=meadow-6';
+import { createNavigation } from './navigation.js?v=variety-7';
 import { isLocalDeveloper, isLocalHost } from './developer-access.js?v=meadow-6';
 import { charVehicle } from './wreck.js?v=meadow-6';
-import { shouldSwim } from './water-state.js?v=meadow-6';
-import { createFoliage, addMeadows, JUMP_AREA } from './landscape.js?v=meadow-6';
+import { shouldSwim } from './water-state.js?v=variety-7';
+import { upgradeDetailedHeads, updateHeadLOD } from './detailed-people.js?v=variety-7';
+import { createFacadeDetails } from './facade-details.js?v=variety-7';
+import { naturalElevation } from './terrain.js?v=variety-7';
+import { vehicleAhead } from './intersections.js?v=variety-7';
+import { meleeTarget } from './melee.js?v=variety-7';
+import { createFoliage, addMeadows, JUMP_AREA } from './landscape.js?v=variety-7';
 import { attachCommandChat } from './command-chat.js?v=meadow-6';
 import { attachInventory } from './inventory-panel.js?v=meadow-6';
 import { bindVehicleAttachments, updateVehicleAttachments, stuntReward } from './vehicle-presentation.js?v=bugfix-5';
@@ -18,19 +23,19 @@ import { HOSPITAL, hurt, updateVitals, respawnData } from './life.js';
 import { attachGlassInput } from './glass-input.js?v=realism-3';
 import { addArchitecture } from './architecture.js?v=realism-3';
 import { setupRealism, clipCamera } from './realism.js?v=meadow-6';
-import { spatialIndex, moveWalker, jumpWalker, moveVehicle, terrainHeight, touchesCar, carCollider, BODY_HEIGHT, vehicleGroundHeight } from './collision.js?v=meadow-6';
-import { createCharacter, animateCharacter, styleCharacter } from './character.js?v=meadow-6';
+import { spatialIndex, moveWalker, jumpWalker, moveVehicle, terrainHeight, touchesCar, carCollider, BODY_HEIGHT, vehicleGroundHeight } from './collision.js?v=variety-7';
+import { createCharacter, animateCharacter, styleCharacter } from './character.js?v=variety-7';
 import { createProps } from './props.js?v=realism-3';
-import { createTraffic } from './traffic.js?v=meadow-6';
-import { createOfficers } from './police.js?v=meadow-6';
+import { createTraffic } from './traffic.js?v=variety-7';
+import { createOfficers } from './police.js?v=variety-7';
 import { createEffects } from './effects.js?v=meadow-6';
 import { createAudio } from './audio.js?v=realism-3';
-import { saveScreenshot } from './screenshot.js?v=meadow-6';
+import { saveScreenshot } from './screenshot.js?v=variety-7';
 import { setupJoystick, touchSteering } from './joystick.js?v=meadow-6';
 import { loadSettings } from './settings.js?v=realism-3';
-import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=meadow-6';
+import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=variety-7';
 import { addCoastRoad, COAST_POINTS } from './coast-road.js?v=realism-3';
-import { GUN_SHOP, WEAPONS, purchase, loadInventory, gunModel, shootRay } from './weapons.js?v=meadow-6';
+import { GUN_SHOP, WEAPONS, purchase, loadInventory, gunModel, shootRay } from './weapons.js?v=variety-7';
 
 const $ = selector => document.querySelector(selector);
 export function createGame(onQuit) {
@@ -142,6 +147,7 @@ export function createGame(onQuit) {
     windows.setColorAt(i, new THREE.Color(i % 11 === 0 ? '#e5d7af' : i % 3 === 0 ? '#9eb3bd' : '#c1cbd0'));
   });
   scene.add(windows);
+  const facades=createFacadeDetails(scene,windowMatrices);
   for (const x of ROADS.filter((r, i) => i % 2 === 0)) for (let z = ROADS[0] + 18; z < ROADS.at(-1); z += 48) props.lamp(x + 6, z);
   const traffic = createTraffic(scene, box);
   // Waterfront warehouses and shipping containers.
@@ -168,14 +174,17 @@ export function createGame(onQuit) {
       ...c, ...e, ...d, ...d, ...e, ...f,
     ], 3));
     geometry.computeVertexNormals();
-    const wedge = new THREE.Mesh(geometry, mat('#9c978b'));
-    wedge.position.set(ramp.x, .13+(ramp.base||0), ramp.z); wedge.rotation.y = ramp.yaw; scene.add(wedge);
+    geometry.addGroup(0,6,0);geometry.addGroup(6,geometry.attributes.position.count-6,1);
+    const wedge = new THREE.Mesh(geometry,[mat('#3e4348'),mat('#545967')]);
+    const base=.13+(ramp.base||0);wedge.position.set(ramp.x,base,ramp.z);wedge.rotation.y=ramp.yaw;wedge.castShadow=true;wedge.receiveShadow=true;scene.add(wedge);
+    const markings=new THREE.Group();markings.position.set(ramp.x,base,ramp.z);markings.rotation.y=ramp.yaw;scene.add(markings);
+    for(const side of [-1,1]){const stripe=new THREE.Mesh(cube,mat('#d7bc83'));stripe.position.set(side*(w-.2),h/2+.018,0);stripe.scale.set(.16,.008,Math.hypot(ramp.length,h));stripe.rotation.x=-Math.atan2(h,ramp.length);markings.add(stripe);}
     // No warning boards or floating ramp signs.
   }
   const garage = new THREE.Mesh(new THREE.TorusGeometry(5, .1, 8, 48), mat('#6bd7e8', true));
   garage.rotation.x = Math.PI / 2; garage.position.set(0, .22, -48); scene.add(garage);
   function makeCar(x, z, color, yaw = 0, type = 'sedan') {
-    const specs = { compact: ['Kompaktwagen', 29, 13], sedan: ['Stadtlimousine', 36, 15], sport: ['Sportwagen', 48, 19], van: ['Transporter', 26, 10] };
+    const specs = { compact: ['Kompaktwagen', 29, 13], sedan: ['Stadtlimousine', 36, 15], sport: ['Sportwagen', 48, 19], van: ['Transporter', 26, 10], suv: ['Geländewagen',32,13] };
     const spec = specs[type] || specs.sedan;
     const group = new THREE.Group(); group.name = 'vehicle'; group.rotation.order = 'YXZ'; scene.add(group);
     const body = box(2.05, .5, 4.6, 0, .69, 0, color, group); body.geometry = rounded;
@@ -226,6 +235,7 @@ export function createGame(onQuit) {
     if (type === 'compact') group.scale.set(.95, .95, .9);
     if (type === 'sport') group.scale.y = .88;
     if (type === 'van') group.scale.set(1.05, 1.18, 1.08);
+    if (type === 'suv') group.scale.set(1.05,1.08,1.03);
     const car = { mesh: group, pivot, body, cabin, originalPaint: body.material.color.getHex(), type, carName: spec[0], maxSpeed: spec[1], acceleration: spec[2], speed: 0, yaw, start: { x, z, yaw }, health: 100, stolen: false,
       elevation: 0, airborne: false, verticalSpeed: 0, pitch: 0, lastRamp: null, hitCooldown: 0, smoke, wheels, steer: 0, roll: 0, suspensionPitch: 0,
       contact: visuals.contactShadow(2.8, 5.2) };
@@ -238,34 +248,35 @@ export function createGame(onQuit) {
   for (let i=0;i<ROADS.length;i++) for (const axis of ['x','z']) for (const side of [-1,1]) {
     const along=centers[(i*5+(side>0?7:0))%centers.length]+(side>0?6:-6);
     for (const offset of [0,6,-6]) {
-      const x=axis==='x'?ROADS[i]+side*6.1:along+offset, z=axis==='z'?ROADS[i]+side*6.1:along+offset;
+      const x=axis==='x'?ROADS[i]+side*6.35:along+offset, z=axis==='z'?ROADS[i]+side*6.35:along+offset;
       const heading=axis==='x'?(side<0?0:Math.PI):(side<0?Math.PI/2:-Math.PI/2);
       if(Math.min(...ROADS.map(r=>Math.abs(r-(axis==='x'?z:x))))<12||[-1.2,0,1.2].some(o=>blocked(x+Math.sin(heading)*o,z+Math.cos(heading)*o,1.06,obstacles,.14,1.8))||cars.some(c=>Math.hypot(c.mesh.position.x-x,c.mesh.position.z-z)<6))continue;
-      cars.push(makeCar(x,z,['#7d929a','#b79a83','#8d9092','#677b68'][i%4],heading,'compact'));break;
+      cars.push(makeCar(x,z,['#7d929a','#b79a83','#8d9092','#677b68'][i%4],heading,['compact','sedan','suv','van'][i%4]));break;
     }
   }
   const trafficRoute = [[-240, -240], [-240, 240], [240, 240], [240, -240]];
   for (let i = 0; i < 4; i++) {
     const [x, z] = trafficRoute[i];
-    const car = makeCar(x, z, ['#aeb4ad', '#557789', '#a96f58', '#7a7296'][i]);
+    const car = makeCar(x,z,['#aeb4ad','#557789','#a96f58','#7a7296'][i],0,['sedan','compact','suv','van'][i]);
     car.traffic = { route: trafficRoute, index: (i + 1) % 4 }; car.hasDriver = true; car.mesh.userData.traffic = true; cars.push(car);
   }
   for (const size of [96,336]) {
     const route=[[-size,-size],[-size,size],[size,size],[size,-size]];
     for(let i=0;i<8;i++) {
       const edge=Math.floor(i/2),a=route[edge],b=route[(edge+1)%4],t=i%2 ? .65 : .18;
-      const car=makeCar(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,['#b7b3a5','#587d8d','#9c7160','#8c8893'][i%4]);
+      const car=makeCar(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,['#b7b3a5','#587d8d','#9c7160','#8c8893'][i%4],0,['sedan','compact','suv','van'][i%4]);
       car.traffic={route,index:(edge+1)%4};car.hasDriver=true;car.mesh.userData.traffic=true;cars.push(car);
     }
   }
   const jumpCar=makeCar(JUMP_AREA.x,JUMP_AREA.start.z,'#c79854',0,'sport');jumpCar.authorized=true;jumpCar.playerOwned=true;jumpCar.elevation=.02;jumpCar.mesh.position.y=CAR_GROUND_Y+.02;cars.push(jumpCar);
+  const hillCar=makeCar(-503,-295,'#647b68',0,'suv');hillCar.authorized=true;hillCar.playerOwned=true;cars.push(hillCar);
   const police = [[-96, -96], [144, -48], [-144, 96]].map(([x, z], i) => {
     const car = makeCar(x, z, '#d9dce2');
-    box(2.12, .48, 1.8, 0, .83, 0, '#263546', car.mesh);
-    box(1.3, .15, .55, 0, 1.58, 0, '#202b36', car.mesh);
+    const stripe=box(2.12,.48,1.8,0,.83,0,'#263546',car.mesh);stripe.name='fallback-police-stripe';
+    const lightbar=box(1.3,.15,.55,0,1.58,0,'#202b36',car.mesh);
     const red = box(.55, .22, .45, -.36, 1.74, 0, '#ff4458', car.mesh, true);
     const blue = box(.55, .22, .45, .36, 1.74, 0, '#569bff', car.mesh, true);
-    return { ...car, node: { x, z }, waypoint: { x, z }, red, blue, patrolIndex: i, local: false };
+    return { ...car, node: { x, z }, waypoint: { x, z }, red, blue, lightbar, patrolIndex: i, local: false };
   });
   const person = createCharacter(mat, rounded); person.name = 'player'; scene.add(person);
   const civilianTemplate = person.clone();
@@ -274,9 +285,9 @@ export function createGame(onQuit) {
   const pedestrians = [];
   for (let i = 0; i < 48; i++) {
     const x = centers[i % centers.length], z = centers[Math.floor(i / centers.length) % centers.length];
-    const route = [[x - 18, z - 18], [x - 18, z + 18], [x + 18, z + 18], [x + 18, z - 18]];
+    const route = [[x-15.4,z-15.4],[x-15.4,z+15.4],[x+15.4,z+15.4],[x+15.4,z-15.4]];
     // A few people start close to the player's street.
-    if (i < 4) route.splice(0, 4, [6, 6], [6, 42], [42, 42], [42, 6]);
+    if (i < 4) route.splice(0, 4, [8.6,8.6],[8.6,39.4],[39.4,39.4],[39.4,8.6]);
     const mesh = civilianTemplate.clone(); mesh.name = `civilian-${i}`; scene.add(mesh);
     styleCharacter(mesh,{shirt:['#896b5b','#657f76','#726c8c','#9e9271'][i%4],skin:['#c49b81','#a97858','#79513b','#d5b29a'][i%4],hair:['#443c35','#272a2c','#6a4b35','#867261'][i%4]});
     const index = i % 4, p = route[index], next = route[(index + 1) % 4], t = random();
@@ -313,7 +324,7 @@ export function createGame(onQuit) {
   let stickHeading = 0;
   const officers = createOfficers(scene, police, civilianTemplate, mat, effects, hurtPlayer, damageVehicle, () => sound.effect('shot'));
   const allCars = [...cars, ...police];
-  let settings = loadSettings(), detailedRequested = false, shopOpen = false, shopKind = 'weapons', aiming = false;
+  let settings = loadSettings(), detailedRequested = false, facesRequested = false, shopOpen = false, shopKind = 'weapons', aiming = false;
   let inventory; try { inventory = loadInventory(localStorage); } catch { inventory = { owned: {}, ammo: {}, equipped: null }; }
   const playerWeapon = new THREE.Group(); playerWeapon.name = 'player-weapon'; playerWeapon.position.set(.28, 1.12, .5); person.add(playerWeapon);
   const gunModels = {}; for (const type of Object.keys(WEAPONS)) { gunModels[type] = gunModel(type); playerWeapon.add(gunModels[type]); }
@@ -345,7 +356,8 @@ export function createGame(onQuit) {
     if(command==='/map'){commandChat.close();toggleMap(true);return;}
     if(command==='/inventory'){commandChat.close();inventoryPanel.open();return;}
     if(command==='/jump'){navigation.setWaypoint(JUMP_AREA.start);commandChat.close();if(developer.enabled&&developerTeleport)developerTeleport(JUMP_AREA.start);return 'Jump Area als Ziel markiert. Der Sportwagen steht an der langen Anfahrt.';}
-    if(command==='/help')return 'T / Enter: Chat · /dev: lokales Entwickler-Handy · /jump: Jump Area · /map: Karte · /inventory oder B: Inventar.';
+    if(command==='/hills'){const goal={x:-499,z:-295};navigation.setWaypoint(goal);commandChat.close();if(developer.enabled&&developerTeleport)developerTeleport(goal);return 'Hügelstrecke markiert; der Geländewagen steht am Start.';}
+    if(command==='/help')return 'T / Enter: Chat · /dev: lokales Entwickler-Handy · /jump: Jump Area · /hills: Hügelstrecke · /map: Karte · /inventory oder B: Inventar.';
     return 'Unbekannter Befehl. /help zeigt die verfügbaren Befehle.';
   });
   function updateMission() {
@@ -412,7 +424,7 @@ export function createGame(onQuit) {
     if (!developer.enabled || developerRequested) return;
     developerRequested = true;
     try {
-      const { createDeveloperPhone } = await import('./developer-tools.js?v=meadow-6');
+      const { createDeveloperPhone } = await import('./developer-tools.js?v=variety-7');
       const teleport = point => {
         if (driving) driving.speed = 0;
         driving = null; waterEscape = null; swimming = false; person.visible = true;
@@ -449,7 +461,7 @@ export function createGame(onQuit) {
           const point=candidates.find(q=>(q.x-p.x)*Math.sin(heading)+(q.z-p.z)*Math.cos(heading)>4&&!inWater(q.x,q.z)&&!blocked(q.x,q.z,2.6,obstacles,.14+terrainHeight(q.x,q.z,obstacles),2)&&allCars.every(c=>Math.hypot(c.mesh.position.x-q.x,c.mesh.position.z-q.z)>6));
           if(!point)return 'Vor dir ist kein freier Stellplatz. Etwas weiter zur Straße gehen.';
           const car=makeCar(point.x,point.z,'#779eaa',heading,type);car.authorized=true;car.playerOwned=true;car.developerSpawn=true;cars.push(car);allCars.push(car);visuals.prepareScene();
-          if(settings.quality!=='low'&&['sport','sedan'].includes(type))upgradeDetailedCars([car],renderer.domElement);
+          if(settings.quality!=='low')upgradeDetailedCars([car],renderer.domElement,settings.quality);
           return `${car.carName} vor dir gespawnt.`;
         },
         heal(){vitals.health=100;vitals.oxygen=100;respawning=null;$('#respawn-overlay').hidden=true;for(const car of allCars)if(!car.submerged&&car.mesh.position.distanceTo(driving?driving.mesh.position:person.position)<10){car.health=100;car.exploded=false;car.wreckTimer=0;repairVehicleVisual(car);resetAir(car);car.mesh.position.y=CAR_GROUND_Y+terrainHeight(car.mesh.position.x,car.mesh.position.z,obstacles);}return 'Gesundheit und nahe Fahrzeuge wiederhergestellt.';},
@@ -491,12 +503,12 @@ export function createGame(onQuit) {
     $('#shop-money').textContent = `${result.message} · Geld: $${money}`;
   });
   document.querySelectorAll('[data-car]').forEach(button => button.onclick = () => {
-    const type = button.dataset.car, cost = { compact: 600, sedan: 1200, sport: 2400 }[type];
+    const type = button.dataset.car, cost = { compact: 600, sedan: 1200, sport: 2400, suv:1800 }[type];
     if (money < cost) { $('#shop-money').textContent = `Nicht genug Geld: $${cost} nötig.`; return; }
     const freeZ = [-18, -30, -42, -60].find(z => allCars.every(c => Math.hypot(c.mesh.position.x - 48, c.mesh.position.z - z) > 6));
     if (freeZ === undefined) { $('#shop-money').textContent = 'Der Parkplatz ist belegt. Erst Platz machen.'; return; }
     const car = makeCar(48, freeZ, '#718b98', 0, type); car.authorized = true; car.playerOwned = true; cars.push(car); allCars.push(car);
-    if(settings.quality!=='low'&&type==='sport')upgradeDetailedCars([car],renderer.domElement);
+    if(settings.quality!=='low')upgradeDetailedCars([car],renderer.domElement,settings.quality);
     money -= cost; saveProgress(); updateMission(); visuals.prepareScene();
     $('#shop-money').textContent = `${car.carName} gekauft. Abholung an der Straße bei 48 / ${freeZ}. Geld: $${money}`;
   });
@@ -584,6 +596,7 @@ export function createGame(onQuit) {
       if (car.hasDriver) {
         const mesh = civilianTemplate.clone(); mesh.position.copy(car.mesh.position); mesh.position.x += 3; scene.add(mesh);
         pedestrians.push({ mesh, route: [[mesh.position.x, mesh.position.z + 24], [mesh.position.x, mesh.position.z - 24]], index: 0, speed: 2.5, down: 0, health: 100, phase: 0, walker: { position: mesh.position, elevation: 0, vy: 0 } });
+        if(settings.quality!=='low')upgradeDetailedHeads([mesh],renderer.domElement);
         car.hasDriver = false; crime('Fahrer aus dem Auto geworfen');
       }
       driving = car; car.traffic = null; car.mesh.userData.traffic = false; yaw = car.yaw; person.visible = false;
@@ -651,11 +664,8 @@ export function createGame(onQuit) {
       return;
     }
     sound.effect('punch'); punchTime = .3;
-    for (const target of [...pedestrians, ...officers.officers]) {
-      if (!target.mesh.visible || target.down > 0) continue;
-      const p = target.mesh.position, dx = p.x - person.position.x, dz = p.z - person.position.z;
-      if (Math.hypot(dx, dz) < 1.9 && dx * Math.sin(yaw) + dz * Math.cos(yaw) > 0) { target.health = (target.health || 100) - 25; if (target.health <= 0) target.down = 60; crime('Person angegriffen', 2); break; }
-    }
+    const viewYaw=cameraHeading+orbit.state.yaw,target=meleeTarget(person.position,viewYaw,[...pedestrians,...officers.officers],obstacles);
+    if(target){const p=target.mesh.position;yaw=Math.atan2(p.x-person.position.x,p.z-person.position.z);cameraHeading=viewYaw;orbit.state.yaw=0;person.rotation.y=yaw;target.health=(target.health??100)-25;if(target.health<=0)target.down=60;crime('Person angegriffen',2);}
   }
   $('#touch-attack').onclick = attack;
   $('#touch-aim').onclick = () => { aiming = !aiming; };
@@ -766,6 +776,7 @@ export function createGame(onQuit) {
         }
       }
       if (car.traffic && car !== driving) traffic.updateCar(car, dt, simTime, driving ? driving.mesh.position : person.position, allCars, obstacles, roadPeople);
+      for(const wheel of car.detailWheels||[]){wheel.mesh.rotation.x+=car.speed*dt/wheel.radius;if(wheel.front)wheel.mesh.rotation.y=wheel.baseY+(car.steer||0);}
       for (const wheel of car.wheels) {
         wheel.axle.rotation.y = wheel.front ? car.steer || 0 : 0; wheel.wheel.rotation.x += car.speed * dt / .42; wheel.rim.rotation.x += car.speed * dt / .42;
       }
@@ -830,7 +841,7 @@ export function createGame(onQuit) {
       measuredPlayerSpeed=Math.hypot(target.x-startX,target.z-startZ)/Math.max(dt,.001);
       walkTime += dt * (measuredPlayerSpeed > .1 ? measuredPlayerSpeed / 3.8 : 1);
       animateCharacter(person, { time: walkTime, moving: measuredPlayerSpeed > .1, swimming, airborne: walker.airborne, aiming: !!inventory.equipped });
-      if (punchTime > 0) { person.children[4].rotation.x = -1.6; person.children[4].children[1].rotation.x = -.3; }
+      if (punchTime>0&&!inventory.equipped){const phase=Math.sin(Math.PI*(1-punchTime/.3));person.children[4].rotation.x=-.5-phase*1.1;person.children[4].children[1].rotation.x=-.5+phase*.4;}
       stepSound -= dt; if (measuredPlayerSpeed > .1 && !walker.airborne && stepSound <= 0) { sound.effect(swimming ? 'water' : 'step'); stepSound = swimming ? .55 : .32; }
     }
     for (const npc of pedestrians) {
@@ -872,8 +883,11 @@ export function createGame(onQuit) {
       }
       const step = Math.min(distance, (pursuitHeat ? 14 + pursuitHeat * 2 : 8) * dt);
       if (distance > .2 && !cop.officer.out && cop.health > 0) {
-        const crowded = allCars.some(other => other !== cop && other.mesh.position.distanceTo(p) < 5.2);
-        if (!crowded) { cop.yaw = Math.atan2(dx, dz); cop.mesh.rotation.y = cop.yaw; cop.speed = step / Math.max(dt, .001); moveVehicle(cop, dx / distance * step, dz / distance * step, obstacles, allCars); }
+        const fx=dx/Math.max(distance,.001),fz=dz/Math.max(distance,.001);
+        const crowded=vehicleAhead(cop,fx,fz,allCars);
+        cop.speed=0;
+        if(!crowded){const travel=Math.min(step,cop.local?Infinity:traffic.policeTravel(cop,fx,fz,allCars,roadPeople,simTime,pursuitHeat));cop.yaw=Math.atan2(dx,dz);cop.mesh.rotation.y=cop.yaw;cop.speed=travel/Math.max(dt,.001);if(moveVehicle(cop,fx*travel,fz*travel,obstacles,allCars))cop.speed=0;}
+        cop.groundSurface=vehicleGroundHeight(cop,obstacles);updateJump(cop,dt);
       }
       nearestPolice = Math.min(nearestPolice, Math.hypot(p.x - target.x, p.z - target.z));
       cop.red.visible = !!pursuitHeat && Math.sin(simTime * 16) > 0;
@@ -897,9 +911,9 @@ export function createGame(onQuit) {
     cameraAnchor.set(target.x,target.y+1.35,target.z);
     desired.set(target.x-Math.sin(viewYaw)*Math.cos(pitch)*followDistance,cameraAnchor.y+Math.sin(pitch)*followDistance,target.z-Math.cos(viewYaw)*Math.cos(pitch)*followDistance);
     const cameraSolids={query(x,z,r){return [...obstacles.query(x,z,r),...allCars.filter(c=>c!==driving&&!c.submerged&&Math.abs(c.mesh.position.x-x)<r+4&&Math.abs(c.mesh.position.z-z)<r+4).map(carCollider)];}};
-    if(!developer.flying)clipCamera(cameraAnchor,desired,cameraSolids);
+    if(!developer.flying){desired.y=Math.max(desired.y,.5+naturalElevation(desired.x,desired.z));clipCamera(cameraAnchor,desired,cameraSolids);}
     camera.position.lerp(desired,1-Math.exp(-10*dt));
-    if(!developer.flying)clipCamera(cameraAnchor,camera.position,cameraSolids);
+    if(!developer.flying){clipCamera(cameraAnchor,camera.position,cameraSolids);camera.position.y=Math.max(camera.position.y,.5+naturalElevation(camera.position.x,camera.position.z));}
     if (settings.motion && !matchMedia('(prefers-reduced-motion:reduce)').matches) camera.position.y += Math.sin(now * .07) * cameraShake;
     cameraShake *= Math.exp(-10 * dt);
     const fov = 58 + (settings.motion ? speedFraction * 6 : 0);
@@ -910,7 +924,8 @@ export function createGame(onQuit) {
     const lookYaw=firstPerson?viewYaw:yaw;
     look.set(target.x+Math.sin(lookYaw)*lead,cameraAnchor.y-((aiming&&inventory.equipped)||firstPerson?Math.tan(pitch-.35)*lead:0),target.z+Math.cos(lookYaw)*lead);camera.lookAt(look);
     navigation.update(dt,viewYaw);
-    visuals.updateLighting(target);
+    visuals.updateLighting(target);facades.update(camera.position,settings.quality);
+    for(const actor of [person,...pedestrians.map(p=>p.mesh),...officers.officers.map(o=>o.mesh)])updateHeadLOD(actor,camera.position);
     playerWeapon.visible = !!inventory.equipped && !driving && !swimming;
     for (const type of Object.keys(gunModels)) gunModels[type].visible = type === inventory.equipped;
     $('#reticle').hidden = !aiming || !inventory.equipped || !!driving;
@@ -959,7 +974,7 @@ export function createGame(onQuit) {
       $('#arrest-panel').hidden = law.capture <= .1;
       $('#arrest-progress').value = law.capture / ARREST_SECONDS;
       $('#arrest-time').textContent = `${Math.max(0, ARREST_SECONDS - law.capture).toFixed(1)} s`;
-      $('#player-health').textContent = `${Math.ceil(vitals.health)} %`;
+      $('#player-health').textContent = `${Math.ceil(vitals.health)} %`;$('#player-health-bar').value=vitals.health;$('#health-display').classList.toggle('critical',vitals.health<35);
       $('#oxygen-line').hidden = !swimming;
       $('#player-oxygen').textContent = `${Math.ceil(vitals.oxygen)} %`;
       $('#wanted-stars').textContent = '★'.repeat(law.heat) + '☆'.repeat(3 - law.heat);
@@ -980,7 +995,9 @@ export function createGame(onQuit) {
       if (running) return;
       running = true; settings = loadSettings(); visuals.applySettings(); visuals.loadPhotographs(); sound.setVolume(settings.volume ?? .45); sound.unlock();
       $('#game').classList.toggle('minimal-hud', !settings.help);
-      if (!detailedRequested && settings.quality !== 'low') { detailedRequested = true; upgradeDetailedCars(settings.quality === 'balanced' ? cars.slice(0, 1) : cars, renderer.domElement); }
+      if (!detailedRequested && settings.quality !== 'low') { detailedRequested = true; upgradeDetailedCars(allCars,renderer.domElement,settings.quality); }
+      if(!facesRequested&&settings.quality!=='low'){facesRequested=true;upgradeDetailedHeads([person,...pedestrians.map(p=>p.mesh),...officers.officers.map(o=>o.mesh)],renderer.domElement);}
+      if(settings.quality==='low')renderer.domElement.dataset.faceModel='skipped';
       pause(false); setupDeveloper(); developerPhone?.show(); last = performance.now();
       const p = driving ? driving.mesh.position : person.position;
       cameraHeading = yaw;
