@@ -1,10 +1,20 @@
-# City Theft — Alpha 0.8
+# City Theft — Alpha 0.9
 
 Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Aktuelle Probeversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=import-8
+**Aktuelle Stadtversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=city-9&map=1
 
 ## In diesem Versionsstand
+
+**Neu in 0.9 – spielbarer Kern auf deiner Map:** Der bisherige Maßstabsfehler ist korrigiert: Das zum Export auf 880 m verkleinerte Modell wird zur Laufzeit wieder auf seine ursprünglichen Metermaße gebracht, etwa **1675 × 2522 m**. Das Auto bleibt **4,6 m** lang; die Augenhöhe beim Laufen beträgt 1,7 m. Gebäude und Straßen werden nicht mehr mit lebensgroßen Autos in einer zu kleinen Modellstadt gemischt. Der veränderte Maßstab benötigt keinen neuen 59-MB-Modellexport.
+
+Die neue Stadt startet jetzt im freien Spiel statt in einer reinen Übersicht. Drei wiederholbare Kurierlieferungen mit Belohnungen, gespeichertes Geld/Lieferzähler, Leben, Fahrzeugschäden, Minikarte und blaue Straßenrouten. Die Routen werden aus dem Asphalt der importierten Map berechnet, mit passierbaren Verbindungen und Höhenprüfung – nicht aus dem alten Straßengitter. Vorsichtige 0,75-m-Boden-/Wand-Rasterung, Fahrzeug-Fußabdruck anhand sichtbarer Länge und Breite statt einer viel zu breiten Kugel, kleine Bewegungsschritte und Unterstützung zweier übereinanderliegender Fahrbahnhöhen. Noch kein vollständiges Dreiecks-/Mehrstockwerks-Physiksystem.
+
+**I / Benutzen** an farbigen Markierungen: Kurierdepot für Aufträge, Werkstatt für Reparatur ($35) und Abschleppen ($20), Erste Hilfe für Behandlung ($20), Parkbank zum Sitzen/Ausruhen mit langsamer Gesundheitsregeneration. Diese Orte sind eigens ergänzte Außen-Servicepunkte, keine behaupteten Innenräume der Originalgebäude. Lieferpunkte ohne aktiven Auftrag und andere Fassaden sind ausdrücklich nicht benutzbar. Die kleine Karte zeigt die wirklichen Straßen und Servicepunkte. Pause per Escape, kein Zurücksetzen des Geldes durch Pausieren. R setzt zur Startstraße zurück und erhält Fahrzeugschaden.
+
+Stärkere Aufpralle beschädigen das Auto (Kontakt-Cooldown statt Dauer-DPS), schwere Aufpralle können Gesundheit kosten. Totalschaden wird nach acht Sekunden zum explodierten, matten schwarzen Wrack; Aussteigen ist nötig. Eine bezahlte Werkstatt-Reparatur kann es zurücksetzen. Aussteigen bei hohem Tempo und durch blockierte Seiten wird verhindert. Reifen drehen und lenken sichtbar. Gameplay/Wirtschaft sind getrennt von den Speicherständen der bisherigen Stadt.
+
+**Weiter offen in dieser Stadt:** Verkehr und Polizeiverfolgung, Waffen/Kampf, begehbare Gebäude und Laden-Innenräume, eigene freie Karten-Wegpunkte, vollständige Stunts und Schwimmen, das Labor und ein neuer kompletter Charakter. Die bisherigen umfangreicheren Systeme bleiben unter „Spielen / bisherige Stadt“ erhalten. Deshalb ist 0.9 ein spielbarer Free-Roam-/Kurierkern, noch keine vollständige Übertragung aller alten Spielsysteme. Touch-Bedienung wird emuliert getestet; echter iPad-/Safari-Test steht aus.
 
 **Neu in 0.8 – echte importierte City Map:** Im Hauptmenü öffnet **„Deine neue Map testen“** jetzt tatsächlich die vom Nutzer heruntergeladene City Map von Pasha. Die Originalstadt wurde aus Collada nach glTF konvertiert: 1.106.452 Dreiecke, 142 Materialbatches, längste Kante etwa 880 m. Eine falsche Höhenbasis der Quelle wurde auf die Straßenhöhe korrigiert. HDR-Licht, Schatten, fotografierte Asphalt-/Gras-/Ziegeloberflächen und reflektierendes Glas verbessern die Darstellung. Die ursprünglichen Fassadentexturen sind teilweise niedrig aufgelöst; das ist keine Zusage fotorealistischer Architektur. Erster Besuch der neuen Map: ungefähr 70–80 MB einschließlich Foto-/Automodellressourcen. Möglichst WLAN verwenden.
 

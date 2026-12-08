@@ -15,7 +15,7 @@ test('Eigener Titelbildschirm, echte Optionen, Grafik und Screenshot', async ({ 
   await expect(page.locator('#viewport canvas')).toBeVisible();
   await expect(page.locator('#viewport canvas')).toHaveAttribute('data-detailed-car', 'ready', { timeout: 20000 });
   await expect(page.locator('#viewport canvas')).toHaveAttribute('data-photo-assets', 'ready', { timeout: 30000 });
-  await expect(page.locator('.game-logo')).toContainText('ALPHA 0.8');
+  await expect(page.locator('.game-logo')).toContainText('ALPHA 0.9');
   await page.screenshot({ path: 'test-results/photo-city.png' });
   const download = page.waitForEvent('download'); await page.keyboard.press('p');
   expect((await download).suggestedFilename()).toMatch(/City-Theft.*\.png$/);

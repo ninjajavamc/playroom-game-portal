@@ -6,7 +6,7 @@
 - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 - License: https://creativecommons.org/licenses/by/4.0/
 - Original archive supplied by the user: city-map.zip (official source download).
-- Changes: Collada converted to glTF; transforms baked; batches merged by material; vertices deduplicated; scale adjusted to an approximately 880 m longest dimension; street altitude rebased; texture sizes limited to 1024 px. Runtime changes: HDR lighting, shadows, photographic road/grass/brick surfaces, reflective glass and a simplified walking/driving collision grid. Existing low-resolution facade textures remain partially visible. This is not a photorealistic remake.
+- Changes: Collada converted to glTF; transforms baked; batches merged by material; vertices deduplicated; scale adjusted to an approximately 880 m longest dimension; street altitude rebased; texture sizes limited to 1024 px. Runtime changes: HDR lighting, shadows, photographic road/grass/brick surfaces, reflective glass and a simplified walking/driving collision grid. Existing low-resolution facade textures remain partially visible. This is not a photorealistic remake. Alpha 0.9 runtime changes restore original source-meter dimensions (approximately 1675 by 2522 m, rather than the baked 880 m model), add height-aware walking/car-footprint collision, road-derived navigation and original service-point props and delivery gameplay. The underlying GLB remains unchanged.
 
 ## Ramp Car
 - Author: overheat
