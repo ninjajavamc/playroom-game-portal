@@ -6,7 +6,8 @@ import { createNavigation } from './navigation.js?v=variety-7';
 import { isLocalDeveloper, isLocalHost } from './developer-access.js?v=meadow-6';
 import { charVehicle } from './wreck.js?v=meadow-6';
 import { shouldSwim } from './water-state.js?v=variety-7';
-import { upgradeDetailedHeads, updateHeadLOD } from './detailed-people.js?v=variety-7';
+import { upgradeDetailedHeads, updateHeadLOD } from './detailed-people.js?v=craft-10';
+import { installPlayerModel } from './player-model.js?v=craft-10';
 import { createFacadeDetails } from './facade-details.js?v=variety-7';
 import { naturalElevation } from './terrain.js?v=variety-7';
 import { vehicleAhead } from './intersections.js?v=variety-7';
@@ -24,13 +25,13 @@ import { attachGlassInput } from './glass-input.js?v=realism-3';
 import { addArchitecture } from './architecture.js?v=realism-3';
 import { setupRealism, clipCamera } from './realism.js?v=meadow-6';
 import { spatialIndex, moveWalker, jumpWalker, moveVehicle, terrainHeight, touchesCar, carCollider, BODY_HEIGHT, vehicleGroundHeight } from './collision.js?v=variety-7';
-import { createCharacter, animateCharacter, styleCharacter } from './character.js?v=variety-7';
+import { createCharacter, animateCharacter, styleCharacter } from './character.js?v=craft-10';
 import { createProps } from './props.js?v=realism-3';
 import { createTraffic } from './traffic.js?v=variety-7';
 import { createOfficers } from './police.js?v=variety-7';
 import { createEffects } from './effects.js?v=meadow-6';
 import { createAudio } from './audio.js?v=realism-3';
-import { saveScreenshot } from './screenshot.js?v=city-9';
+import { saveScreenshot } from './screenshot.js?v=craft-10';
 import { setupJoystick, touchSteering } from './joystick.js?v=meadow-6';
 import { loadSettings } from './settings.js?v=realism-3';
 import { upgradeDetailedCars, dentVehicle, repairVehicleVisual } from './detailed-car.js?v=import-8';
@@ -280,6 +281,7 @@ export function createGame(onQuit) {
     return { ...car, node: { x, z }, waypoint: { x, z }, red, blue, lightbar, patrolIndex: i, local: false };
   });
   const person = createCharacter(mat, rounded); person.name = 'player'; scene.add(person);
+  const loadPlayer=()=>installPlayerModel(person,renderer.domElement,{floorOffset:-.05}).catch(()=>{});loadPlayer();window.addEventListener('city-player-model-change',loadPlayer);
   const civilianTemplate = person.clone();
   person.position.set(1, .18, 12);
   const personContact = visuals.contactShadow(1.15, 1.15);
@@ -841,7 +843,7 @@ export function createGame(onQuit) {
       if (swimming) { target.y = -.7 + Math.sin(simTime * 4) * .1;Object.assign(walker,{elevation:0,vy:0,airborne:false}); }
       measuredPlayerSpeed=Math.hypot(target.x-startX,target.z-startZ)/Math.max(dt,.001);
       walkTime += dt * (measuredPlayerSpeed > .1 ? measuredPlayerSpeed / 3.8 : 1);
-      animateCharacter(person, { time: walkTime, moving: measuredPlayerSpeed > .1, swimming, airborne: walker.airborne, aiming: !!inventory.equipped });
+      person.userData.punchTime=punchTime;animateCharacter(person, { time: walkTime, moving: measuredPlayerSpeed > .1, swimming, airborne: walker.airborne, aiming: !!inventory.equipped });
       if (punchTime>0&&!inventory.equipped){const phase=Math.sin(Math.PI*(1-punchTime/.3));person.children[4].rotation.x=-.5-phase*1.1;person.children[4].children[1].rotation.x=-.5+phase*.4;}
       stepSound -= dt; if (measuredPlayerSpeed > .1 && !walker.airborne && stepSound <= 0) { sound.effect(swimming ? 'water' : 'step'); stepSound = swimming ? .55 : .32; }
     }

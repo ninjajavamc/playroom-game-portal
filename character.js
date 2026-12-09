@@ -70,6 +70,7 @@ export function createCharacter(mat, rounded) {
   return actor;
 }
 export function animateCharacter(actor,{time=0,moving=false,swimming=false,airborne=false,aiming=false}={}) {
+  if(actor.userData.rigUpdate){actor.userData.rigUpdate({time,moving,swimming,airborne,aiming,punch:actor.userData.punchTime||0});return;}
   const phase=time*(swimming?7:10),torso=actor.children[0];
   torso.position.y=1.1+(moving&&!airborne&&!swimming?Math.abs(Math.sin(phase))*.018:Math.sin(time*2)*.004);
   for(let i=0;i<2;i++){

@@ -4,7 +4,8 @@ let instance, starting = false;
 const quality = document.querySelector('#quality-select'), motion = document.querySelector('#motion-check'), help = document.querySelector('#help-check'), volume = document.querySelector('#volume-slider');
 function syncOptions() { const settings = loadSettings(); quality.value = settings.quality; motion.checked = settings.motion; help.checked = settings.help; volume.value = Math.round((settings.volume ?? .45) * 100); }
 syncOptions();
-document.querySelector('#imported-map-button').onclick=async()=>{if(starting)return;starting=true;try{const {openImportedMap}=await import('./imported-map-preview.js?v=city-9');await openImportedMap(()=>{starting=false;});}catch(error){console.error(error);menu.hidden=false;document.querySelector('#imported-map').hidden=true;}finally{starting=false;}};
+document.querySelector('#skin-button').onclick=async()=>{const {openPlayerPicker}=await import('./player-model.js?v=craft-10');openPlayerPicker();};
+document.querySelector('#imported-map-button').onclick=async()=>{if(starting)return;starting=true;try{const {openImportedMap}=await import('./imported-map-preview.js?v=craft-10');await openImportedMap(()=>{starting=false;});}catch(error){console.error(error);menu.hidden=false;document.querySelector('#imported-map').hidden=true;}finally{starting=false;}};
 if(new URLSearchParams(location.search).get('map')==='1')document.querySelector('#imported-map-button').click();
 for (const input of [quality, motion, help, volume]) input.addEventListener('change', () => saveSettings({ quality: quality.value, motion: motion.checked, help: help.checked, volume: Number(volume.value) / 100 }));
 document.querySelector('#options-button').onclick = () => { syncOptions(); document.querySelector('#options-dialog').showModal(); };
@@ -15,7 +16,7 @@ document.querySelector('#play-button').onclick = async () => {
   if (starting) return; starting = true; menu.hidden = true; game.hidden = false; loading.hidden = false; loading.textContent = 'City Theft wird geladen …';
   try {
     if (!instance) {
-      const { createGame } = await import('./game.js?v=city-9');
+      const { createGame } = await import('./game.js?v=craft-10');
       instance = createGame(() => { instance.stop(); game.hidden = true; menu.hidden = false; document.querySelector('#play-button').focus(); });
     }
     instance.start(); loading.hidden = true;

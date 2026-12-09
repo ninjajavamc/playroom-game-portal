@@ -48,7 +48,7 @@
     "author": "Quaternius",
     "source": "https://quaternius.com/packs/universalbasecharacters.html",
     "license": "CC0-1.0",
-    "notes": "Head-only derivative of FREE Standard Superhero_Male, neutral baked pose; meshes cropped and textures resized. No paid Source content.",
+    "notes": "FREE Standard Superhero_Male: cropped neutral head for NPCs and complete rigged player derivative with original material regions, interpolated garment seams, hair geometry and resized textures. No paid Source content.",
     "files": [
       {
         "path": "Eyebrows-color.png",
@@ -89,6 +89,11 @@
         "path": "SuperHero_Male-normal.png",
         "bytes": 1566151,
         "sha256": "188be7ccfc723548bd30bced73f2293fc801d02d39fe631c3632e25ec9292838"
+      },
+      {
+        "path": "player.glb",
+        "bytes": 4616152,
+        "sha256": "c40b8095467d3754dbdadc8338ff669abdcaab127b3ddaee2ac2774fd92de40e"
       }
     ]
   }

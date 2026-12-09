@@ -1,10 +1,18 @@
-# City Theft — Alpha 0.9
+# City Theft — Alpha 0.10
 
 Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Aktuelle Stadtversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=city-9&map=1
+**Aktuelle Stadtversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=craft-10&map=1
 
 ## In diesem Versionsstand
+
+**Neu in 0.10 – zusammenhängende Figur und ruhigere Gestaltung:** Die Spielerfigur verwendet jetzt ein vollständiges geriggtes CC0-Modell aus der kostenlosen Quaternius-Standardversion statt eines fremden Kopfes auf dem alten prozeduralen Körper. Eigene einfache Materialbereiche, Haargeometrie und prozedurale Gelenkbewegungen; weiterhin stilisiert, keine fotorealistische Straßenkleidung. Die ursprüngliche Topologie/Skin-Gewichte bleiben erhalten; saubere Kleidungsgrenzen werden mit interpolierten Rig-Gewichten abgeleitet. Standardhöhe 1,82 m. NPCs behalten vorerst ihre bisherigen Körper.
+
+Die neue Stadt startet in der Außenansicht. **V / Kamera** wechselt zwischen Außen- und Egoansicht. **Figur** im Hauptmenü oder im Spiel lädt eine eigene geriggte, eingebettete **GLB bis 12 MB**. Datei, Texturen und Modell bleiben in IndexedDB dieses Browsers, ohne Upload oder Cloud-Synchronisation. Auf anderen Geräten muss die Datei erneut gewählt werden. Externe Ressourcenadressen werden beim Import abgewiesen. Unterstützte Gelenknamen umfassen Quaternius-, Mixamo- und die geprüfte persönliche GTA-Konvertierung. Keine Behauptung, beliebige Rigs automatisch korrekt zu retargeten.
+
+Das vom Nutzer gelieferte Claude-FBX wurde technisch lokal repariert: Die Armature hing unter dem von ihr deformierten Mesh und bildete beim Import einen Zyklus. Orientierung, Maßstab und eine falsche Transparenz wurden korrigiert; eine persönliche GLB liegt außerhalb der Veröffentlichung. Diese Datei wird NICHT ins Repository oder Pages kopiert. Ein Download allein ersetzt keine Rechteklärung zur öffentlichen Veröffentlichung von Rockstars Originalfigur. Die öffentliche Standardfigur bleibt die CC0-Ableitung.
+
+Weniger Platzhalter-Anmutung: kompakter HUD, kleinere und nur nah sichtbare Beschriftungen mit Tiefenprüfung, unaufdringlichere Zielmarkierungen, detailliertere Paketfächer/Werkzeugschubladen/Erste-Hilfe-Station und eine Bank aus einzelnen Leisten mit Metallstützen statt großer Klötze. Hinweise blenden nach kurzer Zeit aus. Die ursprüngliche Map bleibt teilweise niedrig aufgelöst; dieser Schritt ist keine komplette künstlerische Überarbeitung aller Gebäude.
 
 **Neu in 0.9 – spielbarer Kern auf deiner Map:** Der bisherige Maßstabsfehler ist korrigiert: Das zum Export auf 880 m verkleinerte Modell wird zur Laufzeit wieder auf seine ursprünglichen Metermaße gebracht, etwa **1675 × 2522 m**. Das Auto bleibt **4,6 m** lang; die Augenhöhe beim Laufen beträgt 1,7 m. Gebäude und Straßen werden nicht mehr mit lebensgroßen Autos in einer zu kleinen Modellstadt gemischt. Der veränderte Maßstab benötigt keinen neuen 59-MB-Modellexport.
 
