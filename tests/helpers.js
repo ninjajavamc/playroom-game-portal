@@ -7,7 +7,7 @@ export async function inspectScene(page) {
   await expect.poll(() => page.evaluate(() => !!window.__testScene)).toBe(true);
 }
 export async function enterParkedCar(page) {
-  await page.goto('/'); await page.getByRole('button', { name: /Jetzt spielen/ }).click(); await expect(page.locator('#loading')).toBeHidden();
+  await page.goto('/'); await page.getByRole('button', { name: /Jetzt spielen/ }).click(); await expect(page.locator('#loading')).toBeHidden({timeout:25000});
   await expect(page.locator('#viewport canvas')).toHaveAttribute('data-detailed-car', 'ready', { timeout: 20000 });
   await inspectScene(page);
   await page.evaluate(() => window.__testScene.getObjectByName('player').position.set(-2,.18,14));

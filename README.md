@@ -1,10 +1,18 @@
-# City Theft — Alpha 0.10
+# City Theft — Alpha 0.11
 
 Eigenständiges Browser-Stadtspiel. Kein GTA-, Zelda- oder Dude-Theft-Wars-Port.
 
-**Aktuelle Stadtversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=craft-10&map=1
+**Aktuelle Stadtversion:** https://ninjajavamc.github.io/playroom-game-portal/?v=tunnel-11&map=1
 
 ## In diesem Versionsstand
+
+**Neu in 0.11 – Steuerung und echte Tunneldurchfahrt:** A/D und Pfeiltasten waren in der neuen Stadt relativ zur +Z-Kamera gespiegelt. Die seitliche Lauf-/Übersichtsbewegung und die Autolenkung sind jetzt korrekt zugeordnet. Regressionen prüfen die tatsächliche Three.js-Kameraprojektion bei vier Blickrichtungen sowie echte Tastatureingaben im Browser. Die bisherige Stadt hatte bereits eine andere, korrekte Lenkvorzeichen-Konvention und bleibt unverändert.
+
+Die Bewegung kollidiert in der neuen Stadt jetzt gegen die **echte 3D-Modellgeometrie**, beschleunigt durch lokal mitgeliefertes three-mesh-bvh (MIT). Keine durchgezogenen 2D-Kollisionswände in Tunnelöffnungen; unterirdische Straßen werden nicht mehr bei y < −0,4 m abgeschnitten. Bodenproben folgen der aktuellen Höhenebene, die menschliche Kapsel und das geneigte Fahrzeugvolumen prüfen echte Wände und Decken. Die Kamera wird vor Tunnelwänden/-decken abgefangen statt durch den Hügel zu schauen. Rückkehr zu Fuß beim Aussteigen benutzt dieselbe echte Fahrbahnhöhe. Wasser zählt nicht als begehbare Straße. Die Rasterkarte bleibt für die vorhandene Navigation bestehen; die Navigation kann unterirdische Verbindungen deshalb weiterhin vorsichtig umfahren.
+
+Der automatische Originalmap-Test findet unterirdische Asphaltflächen bis etwa −11 m und prüft das tatsächliche Car-Concept-Volumen durch **beide Portale** des rund 330 m langen Tunnels bei x ≈ 505 m. Die Ausgänge müssen wieder oberirdische Fahrbahn und freie Höhe haben – kein Teleportieren zwischen Portalen. Zusätzliche synthetische Tunneltests prüfen die Kamera und zu hohe Fahrzeuge.
+
+Plausiblere Arcade-Fahrdynamik: geglättete Lenkräder, begrenzte Querbeschleunigung, lineare statt schlagartig exponentielle Bremsung, Verzögerung vor dem Richtungswechsel und mildere Karosserieneigung. Kein vollständiger Reifen-/Fahrwerks- oder Starrkörpersimulator. Rasen allein löst weiterhin keine Fahndung aus; Systeme der bisherigen Stadt werden dadurch nicht umgeschrieben.
 
 **Neu in 0.10 – zusammenhängende Figur und ruhigere Gestaltung:** Die Spielerfigur verwendet jetzt ein vollständiges geriggtes CC0-Modell aus der kostenlosen Quaternius-Standardversion statt eines fremden Kopfes auf dem alten prozeduralen Körper. Eigene einfache Materialbereiche, Haargeometrie und prozedurale Gelenkbewegungen; weiterhin stilisiert, keine fotorealistische Straßenkleidung. Die ursprüngliche Topologie/Skin-Gewichte bleiben erhalten; saubere Kleidungsgrenzen werden mit interpolierten Rig-Gewichten abgeleitet. Standardhöhe 1,82 m. NPCs behalten vorerst ihre bisherigen Körper.
 

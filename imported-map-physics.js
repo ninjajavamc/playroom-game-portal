@@ -1,4 +1,5 @@
 export function importedCarBlocked(grid,x,z,yaw,width=2.1,length=4.6){
+ if(grid.carBlocked)return grid.carBlocked(x,z,yaw,width,length);
  const s=Math.sin(yaw),c=Math.cos(yaw);
  const rows=Math.ceil(length/.35),columns=Math.ceil(width/.35);for(let a=0;a<=rows;a++)for(let b=0;b<=columns;b++){const along=-length/2+length*a/rows,side=-width/2+width*b/columns;if(grid.blocked(x+s*along+c*side,z+c*along-s*side,.09))return true;}
  return false;

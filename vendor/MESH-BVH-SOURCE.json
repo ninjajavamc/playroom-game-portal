@@ -1,0 +1,9 @@
+{
+  "name": "three-mesh-bvh",
+  "version": "0.8.3",
+  "author": "Garrett Johnson",
+  "license": "MIT",
+  "source": "https://unpkg.com/three-mesh-bvh@0.8.3/build/index.module.js",
+  "modifications": "Three.js import redirected to local three.module.js",
+  "publishedSHA256": "df48113f61231ee4dacc1ba603f1c491705db77b2eab28a3cdfd34a576acb6ca"
+}

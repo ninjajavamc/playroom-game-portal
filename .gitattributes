@@ -2,3 +2,5 @@
 assets/people/** -text
 assets/vehicle-kit/** -text
 assets/sketchfab/** -text
+vendor/mesh-bvh.js -text
+vendor/MESH-BVH-LICENSE.txt -text

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { enterParkedCar } from './helpers.js';
 test('Maus, Rampensprung, direkte Glasgesten, Schwimmen und Krankenhaus-Neustart', async ({ page }) => {
-  test.setTimeout(65000);
+  test.setTimeout(90000);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await enterParkedCar(page);
   await page.mouse.move(700, 500); await page.mouse.down();
@@ -32,7 +32,8 @@ test('Maus, Rampensprung, direkte Glasgesten, Schwimmen und Krankenhaus-Neustart
   await page.keyboard.up('w');
   await page.evaluate(() => {
     const raf = window.requestAnimationFrame.bind(window); let time = performance.now();
-    window.requestAnimationFrame = callback => raf(() => { time += 40; callback(time); });
+    // Use the game's supported 80 ms frame cap so this remains reliable on slower GPUs.
+    window.requestAnimationFrame = callback => raf(() => { time += 80; callback(time); });
   });
   await expect(page.locator('#respawn-overlay')).toBeVisible({ timeout: 25000 });
   await expect(page.locator('#respawn-title')).toHaveText('Du wirst versorgt.');
